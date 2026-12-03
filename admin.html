@@ -5546,7 +5546,693 @@ async function loadAdminTestData(){
 }
 
 installAdminTestDataPanel();
+/* LIGA-POSTFACH
+   VERSION 1.12.835E.293F */
 
+let leagueInboxBusy=false;
+let leagueInboxReadBusy=false;
+let leagueInboxTimer=null;
+let leagueInboxVersion=0;
+let leagueInboxCountVersion=0;
+
+function leagueInboxAllowed(){
+
+ return Boolean(
+  client&&
+  currentUser&&
+  isLeagueController&&
+  !$("dashboard").classList.contains("hidden")
+ );
+
+}
+
+function installLeagueInbox(){
+
+ if($("leagueInboxNav"))return;
+
+ const style=document.createElement("style");
+
+ style.textContent=`
+  .league-inbox-badge{
+   display:inline-block;
+   background:#a82f45;
+   color:white;
+   border-radius:20px;
+   padding:4px 9px;
+   margin-left:7px;
+   font-size:12px;
+  }
+
+  .league-inbox-card{
+   background:#192a45;
+   border:1px solid var(--line);
+   border-radius:12px;
+   padding:18px;
+   margin:14px 0;
+   overflow-wrap:anywhere;
+  }
+
+  .league-inbox-card.unread{
+   border-left:4px solid var(--blue);
+  }
+
+  .league-inbox-card h3{
+   margin-top:0;
+  }
+
+  .league-inbox-text{
+   white-space:pre-wrap;
+   line-height:1.6;
+  }
+
+  .league-inbox-unread{
+   color:#80b2ff;
+   font-weight:bold;
+  }
+
+  .league-inbox-read{
+   color:#76e0a2;
+  }
+ `;
+
+ document.head.appendChild(style);
+
+ const nav=document.createElement("button");
+
+ nav.id="leagueInboxNav";
+ nav.type="button";
+ nav.dataset.tab="leagueInbox";
+ nav.className="hidden";
+
+ nav.innerHTML=`
+  ✉️ Liga-Postfach
+  <span
+   id="leagueInboxBadge"
+   class="league-inbox-badge hidden"
+  >0</span>
+ `;
+
+ $("adminTestDataNav").after(nav);
+
+ const panel=document.createElement("section");
+
+ panel.className="panel hidden";
+ panel.dataset.section="leagueInbox";
+
+ panel.innerHTML=`
+  <h2>✉️ Liga-Postfach</h2>
+
+  <p class="muted">
+   Interne Benachrichtigungen für die
+   offizielle Liga-Leitung.
+  </p>
+
+  <div class="metric">
+   <strong id="leagueInboxUnreadCount">–</strong>
+   Ungelesene Nachrichten
+  </div>
+
+  <label for="leagueInboxFilter">
+   Nachrichten anzeigen
+  </label>
+
+  <select id="leagueInboxFilter">
+   <option value="all">
+    Alle Nachrichten
+   </option>
+   <option value="unread">
+    Nur ungelesene Nachrichten
+   </option>
+  </select>
+
+  <div class="actions">
+
+   <button
+    id="refreshLeagueInbox"
+    type="button"
+    class="info"
+   >
+    Nachrichten aktualisieren
+   </button>
+
+  </div>
+
+  <p class="muted">
+   Automatische Aktualisierung alle 60 Sekunden,
+   solange das Dashboard geöffnet und sichtbar ist.
+  </p>
+
+  <p class="muted">
+   Es werden maximal die 100 neuesten
+   Nachrichten des gewählten Filters angezeigt.
+  </p>
+
+  <p
+   id="leagueInboxMessage"
+   role="status"
+   aria-live="polite"
+  ></p>
+
+  <div id="leagueInboxList">
+   Noch nicht geladen.
+  </div>
+ `;
+
+ document.querySelector(
+  '[data-section="adminTestData"]'
+ ).after(panel);
+
+ nav.onclick=()=>{
+
+  if(!leagueInboxAllowed())return;
+
+  showTab("leagueInbox");
+
+  loadLeagueInbox();
+
+ };
+
+ $("refreshLeagueInbox").onclick=()=>{
+  loadLeagueInbox();
+ };
+
+ $("leagueInboxFilter").onchange=()=>{
+  loadLeagueInbox();
+ };
+
+ function updateVisibility(){
+
+  const allowed=leagueInboxAllowed();
+
+  nav.classList.toggle("hidden",!allowed);
+
+  if(!allowed){
+
+   stopLeagueInbox();
+
+   return;
+
+  }
+
+  if(leagueInboxTimer===null){
+
+   refreshLeagueInboxCount();
+
+   leagueInboxTimer=setInterval(()=>{
+
+    if(
+     document.hidden||
+     !leagueInboxAllowed()||
+     leagueInboxReadBusy
+    )return;
+
+    if(
+     !$("leagueInboxNav")
+      .classList.contains("active")
+    ){
+
+     refreshLeagueInboxCount();
+
+    }else{
+
+     loadLeagueInbox();
+
+    }
+
+   },60000);
+
+  }
+
+ }
+
+ const observer=new MutationObserver(
+  updateVisibility
+ );
+
+ observer.observe(
+  $("dashboard"),
+  {
+   attributes:true,
+   attributeFilter:["class"]
+  }
+ );
+
+ document.addEventListener(
+  "visibilitychange",
+  ()=>{
+
+   if(
+    document.hidden||
+    !leagueInboxAllowed()
+   )return;
+
+   if(
+    $("leagueInboxNav")
+     .classList.contains("active")
+   ){
+
+    loadLeagueInbox();
+
+   }else{
+
+    refreshLeagueInboxCount();
+
+   }
+
+  }
+ );
+
+ $("logout").addEventListener(
+  "click",
+  stopLeagueInbox
+ );
+
+ updateVisibility();
+
+}
+
+function stopLeagueInbox(){
+
+ leagueInboxVersion++;
+ leagueInboxCountVersion++;
+
+ if(leagueInboxTimer!==null){
+
+  clearInterval(leagueInboxTimer);
+
+  leagueInboxTimer=null;
+
+ }
+
+ $("leagueInboxNav").classList.add("hidden");
+
+ $("leagueInboxBadge").classList.add("hidden");
+
+ $("leagueInboxBadge").textContent="0";
+
+ $("leagueInboxUnreadCount").textContent="–";
+
+ $("leagueInboxList").replaceChildren();
+
+ $("leagueInboxMessage").textContent="";
+
+ document.querySelector(
+  '[data-section="leagueInbox"]'
+ ).classList.add("hidden");
+
+}
+
+async function refreshLeagueInboxCount(){
+
+ if(!leagueInboxAllowed())return false;
+
+ const version=++leagueInboxCountVersion;
+
+ try{
+
+  const {data,error}=await client.rpc(
+   "snhl_count_unread_admin_notifications"
+  );
+
+  if(
+   version!==leagueInboxCountVersion||
+   !leagueInboxAllowed()
+  )return false;
+
+  if(error)throw error;
+
+  const count=Number(data);
+
+  if(
+   data===null||
+   data===undefined||
+   !Number.isSafeInteger(count)||
+   count<0
+  ){
+
+   throw Error("Ungültiger Nachrichtenzähler.");
+
+  }
+
+  $("leagueInboxUnreadCount").textContent=count;
+
+  $("leagueInboxBadge").textContent=
+   count>99?"99+":String(count);
+
+  $("leagueInboxBadge").classList.toggle(
+   "hidden",
+   count===0
+  );
+
+  return true;
+
+ }catch(e){
+
+  if(
+   version!==leagueInboxCountVersion||
+   !leagueInboxAllowed()
+  )return false;
+
+  $("leagueInboxUnreadCount").textContent="–";
+
+  $("leagueInboxBadge").classList.add("hidden");
+
+  $("leagueInboxList").replaceChildren();
+
+  $("leagueInboxMessage").textContent=
+   "Nachrichtenzähler nicht verfügbar: "+
+   e.message;
+
+  return false;
+
+ }
+
+}
+
+function renderLeagueInboxCard(notification){
+
+ const card=document.createElement("article");
+
+ const unread=notification.read_at===null;
+
+ card.className=
+  "league-inbox-card"+
+  (unread?" unread":"");
+
+ const heading=document.createElement("h3");
+
+ heading.textContent=
+  notification.subject||"Benachrichtigung";
+
+ card.appendChild(heading);
+
+ const status=document.createElement("p");
+
+ status.className=unread
+  ?"league-inbox-unread"
+  :"league-inbox-read";
+
+ status.textContent=unread
+  ?"● Ungelesen"
+  :"✓ Gelesen";
+
+ card.appendChild(status);
+
+ const date=document.createElement("p");
+
+ date.className="muted";
+
+ date.textContent=
+  "Erhalten: "+
+  swissDisplay(notification.created_at)+
+  " Uhr";
+
+ card.appendChild(date);
+
+ const content=document.createElement("p");
+
+ content.className="league-inbox-text";
+
+ content.textContent=
+  notification.message||"";
+
+ card.appendChild(content);
+
+ if(!unread){
+
+  const readDate=document.createElement("p");
+
+  readDate.className="muted";
+
+  readDate.textContent=
+   "Gelesen am: "+
+   swissDisplay(notification.read_at)+
+   " Uhr";
+
+  card.appendChild(readDate);
+
+ }else{
+
+  const button=document.createElement("button");
+
+  button.type="button";
+
+  button.textContent="Als gelesen markieren";
+
+  button.disabled=leagueInboxReadBusy;
+
+  button.onclick=()=>{
+
+   markLeagueInboxRead(notification.id);
+
+  };
+
+  card.appendChild(button);
+
+ }
+
+ return card;
+
+}
+
+async function loadLeagueInbox(){
+
+ if(
+  !leagueInboxAllowed()||
+  leagueInboxReadBusy
+ )return false;
+
+ const version=++leagueInboxVersion;
+
+ leagueInboxBusy=true;
+
+ const list=$("leagueInboxList");
+
+ const message=$("leagueInboxMessage");
+
+ const refresh=$("refreshLeagueInbox");
+
+ const filter=$("leagueInboxFilter");
+
+ refresh.disabled=true;
+
+ message.style.color="";
+
+ message.textContent="Nachrichten werden geladen...";
+
+ list.replaceChildren();
+
+ try{
+
+  const {data,error}=await client.rpc(
+   "snhl_list_admin_notifications",
+   {
+    p_unread_only:filter.value==="unread",
+    p_limit:100
+   }
+  );
+
+  if(
+   version!==leagueInboxVersion||
+   !leagueInboxAllowed()
+  )return false;
+
+  if(error)throw error;
+
+  if(!Array.isArray(data)){
+
+   throw Error("Ungültige Serverantwort.");
+
+  }
+
+  const countOk=
+   await refreshLeagueInboxCount();
+
+  if(
+   version!==leagueInboxVersion||
+   !leagueInboxAllowed()
+  )return false;
+
+  if(!countOk){
+
+   throw Error(
+    "Nachrichtenzähler konnte nicht geladen werden."
+   );
+
+  }
+
+  list.replaceChildren();
+
+  if(!data.length){
+
+   list.textContent=
+    filter.value==="unread"
+     ?"Keine ungelesenen Nachrichten."
+     :"Keine Nachrichten vorhanden.";
+
+  }else{
+
+   const fragment=
+    document.createDocumentFragment();
+
+   for(const notification of data){
+
+    fragment.appendChild(
+     renderLeagueInboxCard(notification)
+    );
+
+   }
+
+   list.appendChild(fragment);
+
+  }
+
+  message.style.color="#76e0a2";
+
+  message.textContent=
+   "✓ Postfach erfolgreich aktualisiert.";
+
+  return true;
+
+ }catch(e){
+
+  if(
+   version!==leagueInboxVersion||
+   !leagueInboxAllowed()
+  )return false;
+
+  list.replaceChildren();
+
+  list.textContent=
+   "Nachrichten konnten nicht geladen werden.";
+
+  message.style.color="#ff8290";
+
+  message.textContent="Fehler: "+e.message;
+
+  return false;
+
+ }finally{
+
+  if(version===leagueInboxVersion){
+
+   leagueInboxBusy=false;
+
+   refresh.disabled=false;
+
+  }
+
+ }
+
+}
+
+async function markLeagueInboxRead(id){
+
+ if(
+  !leagueInboxAllowed()||
+  leagueInboxBusy||
+  leagueInboxReadBusy||
+  typeof id!=="string"
+ )return;
+
+ leagueInboxReadBusy=true;
+
+ const message=$("leagueInboxMessage");
+
+ const refresh=$("refreshLeagueInbox");
+
+ const filter=$("leagueInboxFilter");
+
+ refresh.disabled=true;
+
+ filter.disabled=true;
+
+ document.querySelectorAll(
+  "#leagueInboxList button"
+ ).forEach(button=>{
+
+  button.disabled=true;
+
+ });
+
+ message.style.color="";
+
+ message.textContent=
+  "Lesestatus wird gespeichert...";
+
+ let saved=false;
+
+ try{
+
+  const {data,error}=await client.rpc(
+   "snhl_mark_admin_notification_read",
+   {
+    p_notification_id:id
+   }
+  );
+
+  if(error)throw error;
+
+  if(data!==true){
+
+   throw Error(
+    "Nachricht nicht verfügbar oder Zugriff verweigert."
+   );
+
+  }
+
+  saved=true;
+
+ }catch(e){
+
+  if(leagueInboxAllowed()){
+
+   message.style.color="#ff8290";
+
+   message.textContent="Fehler: "+e.message;
+
+  }
+
+ }finally{
+
+  leagueInboxReadBusy=false;
+
+  refresh.disabled=false;
+
+  filter.disabled=false;
+
+  document.querySelectorAll(
+   "#leagueInboxList button"
+  ).forEach(button=>{
+
+   button.disabled=false;
+
+  });
+
+ }
+
+ if(saved&&leagueInboxAllowed()){
+
+  const refreshed=await loadLeagueInbox();
+
+  if(!leagueInboxAllowed())return;
+
+  message.style.color=
+   refreshed?"#76e0a2":"#ffda87";
+
+  message.textContent=
+   refreshed
+    ?"✓ Nachricht als gelesen markiert."
+    :"Lesestatus gespeichert. Bitte Postfach aktualisieren.";
+
+ }
+
+}
+
+installLeagueInbox();
+
+/* ENDE LIGA-POSTFACH
+   VERSION 1.12.835E.293F */
 /* ENDE GESCHUETZTE ADMIN-TESTDATEN */
 /* ENDE OFFIZIELLE CLUBBESTAETIGUNG */
 /* ENDE MANUELLE CUP-AUSLOSUNGSVERWALTUNG */
