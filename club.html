@@ -3390,7 +3390,95 @@ const snhlMail = (() => {
 
   }
 
-  async function rpc(name,args={}){
+    async function rpc(name,args={}){
+
+    if(!allowed()){
+      throw new Error("Anmeldung erforderlich.");
+    }
+
+    const actor=currentUser.id;
+    const generation=state.generation;
+
+    const testFunctions=Object.freeze({
+
+      snhl_contact_sender_context:
+        "snhl_test_contact_sender_context",
+
+      snhl_send_contact_request:
+        "snhl_test_send_contact_request",
+
+      snhl_player_list_contact_requests:
+        "snhl_test_player_list_contact_requests",
+
+      snhl_player_count_contact_requests:
+        "snhl_test_player_count_contact_requests",
+
+      snhl_player_get_contact_request:
+        "snhl_test_player_get_contact_request",
+
+      snhl_player_list_contact_replies:
+        "snhl_test_player_list_contact_replies",
+
+      snhl_player_reply_contact_request:
+        "snhl_test_player_reply_contact_request",
+
+      snhl_player_mark_contact_read:
+        "snhl_test_player_mark_contact_read"
+
+    });
+
+    if(!Object.prototype.hasOwnProperty.call(
+      testFunctions,name
+    )){
+      throw new Error(
+        "Diese Schnittstelle ist nicht freigegeben."
+      );
+    }
+
+    const {data:authData,error:authError}=
+      await client.auth.getUser();
+
+    if(
+      authError||
+      !authData?.user||
+      authData.user.id!==actor||
+      !allowed()||
+      generation!==state.generation
+    ){
+      clear();
+      throw new Error(
+        "Sitzung nicht mehr verfügbar."
+      );
+    }
+
+    const {data,error}=await client.rpc(
+      testFunctions[name],
+      args
+    );
+
+    if(
+      !allowed()||
+      currentUser.id!==actor||
+      generation!==state.generation
+    ){
+      throw new Error(
+        "Sitzung nicht mehr verfügbar."
+      );
+    }
+
+    if(error){
+
+      if(error.code==="42501"){
+        clear();
+      }
+
+      throw error;
+
+    }
+
+    return data;
+
+  }
 
     if(!allowed()){
       throw new Error("Anmeldung erforderlich.");
