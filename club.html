@@ -3480,28 +3480,7 @@ const snhlMail = (() => {
 
   }
 
-    if(!allowed()){
-      throw new Error("Anmeldung erforderlich.");
-    }
-
-    const actor=currentUser.id;
-    const generation=state.generation;
-
-    const {data,error}=await client.rpc(name,args);
-
-    if(error)throw error;
-
-    if(
-      !allowed()||
-      currentUser.id!==actor||
-      generation!==state.generation
-    ){
-      throw new Error("Sitzung nicht mehr verfügbar.");
-    }
-
-    return data;
-
-  }
+    
 
   function button(text,handler){
 
