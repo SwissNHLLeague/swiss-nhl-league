@@ -573,32 +573,134 @@ async function loadMembership(){
 }
 
 async function loadClubs(){
-  const select = $("clubSelect");
 
-  const {data,error} = await client
-    .from("clubs")
-    .select("id,name")
-    .order("name");
-
-  if(error){
-    fail(error);
-    select.replaceChildren();
-    return;
-  }
+  const select=$("clubSelect");
+  const actor=currentUser?.id;
 
   select.replaceChildren();
+  select.disabled=true;
 
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Bitte Club auswählen";
+  const placeholder=document.createElement("option");
+
+  placeholder.value="";
+  placeholder.textContent="Clubs werden geladen...";
+
   select.appendChild(placeholder);
 
-  (data || []).forEach(club=>{
-    const option = document.createElement("option");
-    option.value = club.id;
-    option.textContent = club.name;
-    select.appendChild(option);
-  });
+  if(!actor){
+
+    placeholder.textContent="Anmeldung erforderlich";
+    return;
+
+  }
+
+  try{
+
+    const {data:authData,error:authError}=
+      await client.auth.getUser();
+
+    if(
+      authError ||
+      authData?.user?.id!==actor ||
+      currentUser?.id!==actor
+    ){
+
+      throw new Error(
+        "Anmeldung nicht mehr verfügbar."
+      );
+
+    }
+
+    const {data:context,error:contextError}=
+      await client.rpc(
+        "snhl_test_contact_sender_context"
+      );
+
+    if(currentUser?.id!==actor)return;
+
+    if(contextError)throw contextError;
+
+    if(
+      context?.sender_id!==actor ||
+      context?.is_test_data!==true
+    ){
+
+      throw new Error(
+        "Testzugang nicht erlaubt."
+      );
+
+    }
+
+    if(context.sender_role!=="free_player"){
+
+      placeholder.textContent=
+        "Du bist bereits einem Club zugeordnet.";
+
+      return;
+
+    }
+
+    const {data,error}=await client.rpc(
+      "snhl_test_list_joinable_clubs"
+    );
+
+    if(error)throw error;
+
+    const {data:verified,error:verifyError}=
+      await client.auth.getUser();
+
+    if(
+      verifyError ||
+      verified?.user?.id!==actor ||
+      currentUser?.id!==actor
+    ){
+
+      throw new Error(
+        "Sitzung nicht mehr verfügbar."
+      );
+
+    }
+
+    select.replaceChildren();
+
+    placeholder.textContent=
+      data?.length
+        ?"Bitte Club auswählen"
+        :"Keine verfügbaren Testclubs";
+
+    select.appendChild(placeholder);
+
+    for(const club of data||[]){
+
+      const option=document.createElement("option");
+
+      option.value=club.id;
+      option.textContent=club.name;
+
+      select.appendChild(option);
+
+    }
+
+    select.disabled=!data?.length;
+
+  }catch(error){
+
+    select.replaceChildren();
+
+    placeholder.textContent=
+      "Keine Testclubs verfügbar";
+
+    select.appendChild(placeholder);
+
+    select.disabled=true;
+
+    message(
+      "Clubauswahl: "+
+      (error.message||"Zugriff nicht erlaubt")
+    );
+
+  }
+
 }
 
 async function loadRequests(){
