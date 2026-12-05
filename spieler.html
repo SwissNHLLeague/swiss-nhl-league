@@ -704,65 +704,137 @@ async function loadClubs(){
 }
 
 async function loadRequests(){
-  requestsReady = false;
+
+  requestsReady=false;
   updateJoinStatus();
 
-  const {data,error} = await client
-    .from("player_requests")
-    .select("club_id,status,created_at")
-    .eq("user_id",currentUser.id)
-    .order("created_at",{ascending:false});
+  const actor=currentUser?.id;
+  const list=$("requests");
 
-  if(error){
-    fail(error);
-    $("requests").textContent =
+  if(!actor)return;
+
+  try{
+
+    const {data:authData,error:authError}=
+      await client.auth.getUser();
+
+    if(authError || authData?.user?.id!==actor){
+      throw new Error("Anmeldung erforderlich.");
+    }
+
+    const {data,error}=await client
+      .from("player_requests")
+      .select("club_id,status,created_at")
+      .eq("user_id",actor)
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    if(currentUser?.id!==actor)return;
+
+    hasPending=(data||[]).some(
+      r=>r.status==="pending"
+    );
+
+    list.replaceChildren();
+
+    if(!data?.length){
+
+      list.textContent=
+        "Noch keine Anfragen vorhanden.";
+
+      requestsReady=true;
+      updateJoinStatus();
+
+      return;
+
+    }
+
+    const {data:clubs,error:clubError}=
+      await client.rpc(
+        "snhl_test_my_player_request_clubs"
+      );
+
+    const {data:verified,error:verifyError}=
+      await client.auth.getUser();
+
+    if(
+      verifyError ||
+      verified?.user?.id!==actor ||
+      currentUser?.id!==actor
+    ){
+      throw new Error(
+        "Sitzung nicht mehr verfügbar."
+      );
+    }
+
+    const names=new Map(
+      (clubError?[]:clubs||[]).map(
+        c=>[c.id,c.name]
+      )
+    );
+
+    list.replaceChildren();
+
+    for(const request of data){
+
+      const div=document.createElement("div");
+
+      div.className="item";
+
+      const status={
+        pending:"Wartet auf Bestätigung",
+        approved:"Angenommen",
+        rejected:"Abgelehnt"
+      }[request.status] || request.status;
+
+      const clubLine=document.createElement("div");
+
+      clubLine.textContent=
+        "Club: "+
+        (
+          names.get(request.club_id) ||
+          "Clubname nicht verfügbar"
+        );
+
+      const statusLine=document.createElement("div");
+
+      statusLine.textContent="Status: "+status;
+
+      if(request.status==="approved"){
+        statusLine.style.color="#70e6a0";
+      }
+
+      if(request.status==="pending"){
+        statusLine.style.color="#facc15";
+      }
+
+      if(request.status==="rejected"){
+        statusLine.style.color="#f87171";
+      }
+
+      div.appendChild(clubLine);
+      div.appendChild(statusLine);
+
+      list.appendChild(div);
+
+    }
+
+    requestsReady=true;
+    updateJoinStatus();
+
+  }catch(error){
+
+    requestsReady=false;
+
+    list.textContent=
       "Anfragen konnten nicht geladen werden.";
-    return;
+
+    fail(error);
+    updateJoinStatus();
+
   }
 
-  hasPending = (data || []).some(
-    r=>r.status==="pending"
-  );
-
-  requestsReady = true;
-  updateJoinStatus();
-
-  const list = $("requests");
-  list.replaceChildren();
-
-  if(!data?.length){
-    list.textContent = "Noch keine Anfragen vorhanden.";
-    return;
-  }
-
-  const ids = [...new Set(data.map(r=>r.club_id))];
-
-  const {data:clubs} = await client
-    .from("clubs")
-    .select("id,name")
-    .in("id",ids);
-
-  const names = new Map(
-    (clubs || []).map(c=>[c.id,c.name])
-  );
-
-  for(const request of data){
-    const div = document.createElement("div");
-    div.className = "item";
-
-    const status = {
-      pending:"Wartet auf Bestätigung",
-      approved:"Angenommen",
-      rejected:"Abgelehnt"
-    }[request.status] || request.status;
-
-    div.textContent =
-      "Club: " +
-      (names.get(request.club_id) || request.club_id) +
-      " | Status: " + status;
-
-    list.appendChild(div);
-  }
 }
 
 $("apply").onclick = async()=>{
