@@ -746,6 +746,255 @@ init().catch(error=>{
   $("loading").textContent =
     "Fehler: " + (error?.message || "Unbekannt");
 });
+  /* SPIELERPORTAL – PERSOENLICHE NACHRICHTEN
+   VERSION 1.12.835E.297Q.2 */
+
+const snhlPlayerMail = (() => {
+
+  const state = {
+    actor:null,
+    generation:0,
+    busy:false,
+    blocked:false
+  };
+
+  function clear(){
+    state.generation++;
+    state.blocked=true;
+    state.actor=null;
+
+    $("snhlPlayerMailContent")?.replaceChildren();
+
+    $("snhlPlayerMailPanel")
+      ?.classList.add("hidden");
+  }
+
+  async function checkAccess(){
+
+    if(state.busy || state.blocked)return;
+
+    if(!currentUser?.id)return;
+
+    state.busy=true;
+
+    const actor=currentUser.id;
+    const generation=state.generation;
+
+    const output=$("snhlPlayerMailContent");
+    const button=$("snhlPlayerMailCheck");
+
+    button.disabled=true;
+
+    output.textContent=
+      "Nachrichtenberechtigung wird geprüft...";
+
+    try{
+
+      const {data:authData,error:authError}=
+        await client.auth.getUser();
+
+      if(
+        authError ||
+        authData?.user?.id!==actor ||
+        state.generation!==generation
+      ){
+        clear();
+        return;
+      }
+
+      const {data,error}=await client.rpc(
+        "snhl_test_contact_sender_context"
+      );
+
+      if(
+        state.generation!==generation ||
+        currentUser?.id!==actor
+      )return;
+
+      if(error)throw error;
+
+      if(
+        data?.sender_id!==actor ||
+        data?.is_test_data!==true ||
+        !["owner","gm","player","free_player"]
+          .includes(data?.sender_role)
+      ){
+        throw new Error(
+          "Ungültiger Nachrichtenkontext."
+        );
+      }
+
+      state.actor=actor;
+
+      const roles={
+        owner:"Clubinhaber",
+        gm:"General Manager",
+        player:"Clubspieler",
+        free_player:"Vereinsloser Spieler"
+      };
+
+      const priorities={
+        urgent:"🔴 Dringlich",
+        normal:"🟡 Normal",
+        low:"🟢 Niedrig"
+      };
+
+      output.replaceChildren();
+
+      const entries=[
+        "Absender: "+
+          data.first_name+" "+data.last_name,
+
+        "Rolle: "+
+          roles[data.sender_role],
+
+        "Club: "+
+          (
+            data.club_display_name ||
+            data.club_name ||
+            "Kein Club / Vereinslos"
+          ),
+
+        "Testzugang: Aktiv"
+      ];
+
+      for(const text of entries){
+
+        const line=document.createElement("p");
+
+        line.textContent=text;
+
+        output.appendChild(line);
+      }
+
+      if(data.show_priority_selection===true){
+
+        const heading=document.createElement("p");
+
+        heading.textContent=
+          "Erlaubte Prioritäten:";
+
+        output.appendChild(heading);
+
+        for(const value of
+          data.allowed_priorities || []){
+
+          if(!Object.prototype.hasOwnProperty.call(
+            priorities,value
+          ))continue;
+
+          const line=document.createElement("p");
+
+          line.textContent=priorities[value];
+
+          output.appendChild(line);
+        }
+
+      }else{
+
+        const line=document.createElement("p");
+
+        line.textContent=
+          "Priorität wird automatisch festgelegt.";
+
+        output.appendChild(line);
+      }
+
+      const result=document.createElement("p");
+
+      result.style.color="#70e6a0";
+
+      result.textContent=
+        "✓ Nachrichtenberechtigung erfolgreich geprüft.";
+
+      output.appendChild(result);
+
+    }catch(error){
+
+      if(state.generation!==generation)return;
+
+      output.textContent=
+        "Nachrichtensystem noch nicht freigegeben: "+
+        (error.message || "Zugriff nicht erlaubt");
+
+    }finally{
+
+      state.busy=false;
+
+      button.disabled=state.blocked;
+    }
+  }
+
+  function install(){
+
+    if($("snhlPlayerMailPanel"))return;
+
+    const panel=document.createElement("section");
+
+    panel.id="snhlPlayerMailPanel";
+
+    panel.className="panel";
+
+    panel.innerHTML=`
+      <h2>✉️ Meine Nachrichten</h2>
+
+      <div class="notice">
+        Persönliche Kommunikation mit der Liga-Leitung.
+        Andere Clubmitglieder können deine persönlichen
+        Nachrichten nicht über dieses Postfach einsehen.
+      </div>
+
+      <p class="muted">
+        Nachrichtensystem im geschützten Testbetrieb.
+      </p>
+
+      <button
+        id="snhlPlayerMailCheck"
+        type="button">
+        Nachrichtenberechtigung prüfen
+      </button>
+
+      <div
+        id="snhlPlayerMailContent"
+        aria-live="polite">
+      </div>
+    `;
+
+    const portal=$("portal");
+
+    portal.firstElementChild.after(panel);
+
+    $("snhlPlayerMailCheck").onclick=
+      checkAccess;
+
+    $("logout").addEventListener(
+      "click",clear
+    );
+
+    client.auth.onAuthStateChange(
+      (event,session)=>{
+
+        if(
+          event==="SIGNED_OUT" ||
+          (
+            currentUser?.id &&
+            session?.user?.id &&
+            session.user.id!==currentUser.id
+          )
+        ){
+          clear();
+        }
+      }
+    );
+  }
+
+  return {install,clear};
+
+})();
+
+snhlPlayerMail.install();
+
+/* ENDE SPIELERPORTAL NACHRICHTENTEST */
 </script>
 </body>
 </html>
