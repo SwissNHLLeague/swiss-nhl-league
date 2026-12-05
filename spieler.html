@@ -1134,50 +1134,80 @@ const snhlPlayerMail = (() => {
 
   function setBusy(value){
 
-    state.busy=value;
+  state.busy=value;
 
-    const panel=el("panel");
+  const panel=el("panel");
 
-    if(!panel || state.blocked)return;
+  if(!panel || state.blocked)return;
 
-    panel.setAttribute(
-      "aria-busy",
-      String(value)
-    );
+  panel.setAttribute(
+    "aria-busy",
+    String(value)
+  );
 
-    if(value){
+  const navigationIds=[
+    "snhlPM_previous",
+    "snhlPM_next",
+    "snhlPM_replyPrevious",
+    "snhlPM_replyNext"
+  ];
 
-      for(const control of
-        panel.querySelectorAll(
-          "button,input,select,textarea"
-        )
-      ){
+  if(value){
 
-        control.dataset.pmWasDisabled=
-          String(control.disabled);
+    for(const control of
+      panel.querySelectorAll(
+        "button,input,select,textarea"
+      )
+    ){
 
-        control.disabled=true;
-
+      if(navigationIds.includes(control.id)){
+        continue;
       }
 
-    }else{
+      control.dataset.pmWasDisabled=
+        String(control.disabled);
 
-      for(const control of
-        panel.querySelectorAll(
-          "[data-pm-was-disabled]"
-        )
-      ){
+      control.disabled=true;
 
-        control.disabled=
-          control.dataset.pmWasDisabled==="true";
+    }
 
-        delete control.dataset.pmWasDisabled;
+  }else{
 
-      }
+    for(const control of
+      panel.querySelectorAll(
+        "[data-pm-was-disabled]"
+      )
+    ){
+
+      control.disabled=
+        control.dataset.pmWasDisabled==="true";
+
+      delete control.dataset.pmWasDisabled;
 
     }
 
   }
+
+  for(const id of navigationIds){
+
+    const button=$(id);
+
+    if(!button)continue;
+
+    button.style.opacity=
+      value || button.disabled?"0.45":"1";
+
+    button.style.pointerEvents=
+      value || button.disabled?"none":"auto";
+
+    button.style.cursor=
+      value || button.disabled
+        ?"not-allowed"
+        :"pointer";
+
+  }
+
+}
 
   async function run(action){
 
