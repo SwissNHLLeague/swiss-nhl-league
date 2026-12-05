@@ -920,226 +920,1351 @@ init().catch(error=>{
   $("loading").textContent =
     "Fehler: " + (error?.message || "Unbekannt");
 });
-  /* SPIELERPORTAL – PERSOENLICHE NACHRICHTEN
-   VERSION 1.12.835E.297Q.2 */
+/* SPIELERPORTAL – PERSOENLICHES POSTFACH
+   VERSION 1.12.835E.297Q.5I.17 */
 
 const snhlPlayerMail = (() => {
 
   const state = {
     actor:null,
     generation:0,
+    blocked:false,
     busy:false,
-    blocked:false
+    context:null,
+    selected:null,
+    offset:0,
+    replyOffset:0,
+    pageSize:50,
+    replyPageSize:100
   };
 
+  const roles = {
+    owner:"Clubinhaber",
+    gm:"General Manager",
+    player:"Clubspieler",
+    free_player:"Vereinsloser Spieler",
+    league:"Liga-Leitung",
+    requester:"Spieler"
+  };
+
+  const priorities = {
+    urgent:"🔴 Dringlich",
+    normal:"🟡 Normal",
+    low:"🟢 Niedrig"
+  };
+
+  const categories = {
+    transfer:"Transfers",
+    rules:"Reglement",
+    schedule:"Spielplan",
+    other:"Sonstiges"
+  };
+
+  const statuses = {
+    open:"Offen",
+    in_progress:"In Bearbeitung",
+    closed:"Abgeschlossen"
+  };
+
+  const functions = Object.freeze({
+    context:"snhl_test_contact_sender_context",
+    send:"snhl_test_send_contact_request",
+    list:"snhl_test_player_list_contact_requests",
+    count:"snhl_test_player_count_contact_requests",
+    detail:"snhl_test_player_get_contact_request",
+    replies:"snhl_test_player_list_contact_replies",
+    reply:"snhl_test_player_reply_contact_request",
+    read:"snhl_test_player_mark_contact_read"
+  });
+
+  const el = name => $("snhlPM_"+name);
+
+  function node(tag,text,className){
+
+    const element=document.createElement(tag);
+
+    if(text!==undefined && text!==null){
+      element.textContent=String(text);
+    }
+
+    if(className){
+      element.className=className;
+    }
+
+    return element;
+
+  }
+
+  function date(value){
+
+    if(!value)return "";
+
+    const d=new Date(value);
+
+    if(Number.isNaN(d.getTime()))return "";
+
+    return d.toLocaleString("de-CH",{
+      timeZone:"Europe/Zurich",
+      day:"2-digit",
+      month:"2-digit",
+      year:"numeric",
+      hour:"2-digit",
+      minute:"2-digit"
+    });
+
+  }
+
+  function notice(text,error=false){
+
+    const output=el("notice");
+
+    if(!output)return;
+
+    output.textContent=text||"";
+
+    output.style.color=
+      error?"#f87171":"#70e6a0";
+
+  }
+
   function clear(){
+
     state.generation++;
     state.blocked=true;
     state.actor=null;
+    state.context=null;
+    state.selected=null;
 
-    $("snhlPlayerMailContent")?.replaceChildren();
+    const panel=el("panel");
 
-    $("snhlPlayerMailPanel")
-      ?.classList.add("hidden");
+    if(panel){
+
+      panel.replaceChildren();
+      panel.classList.add("hidden");
+
+    }
+
   }
 
-  async function checkAccess(){
+  function allowed(){
 
-    if(state.busy || state.blocked)return;
+    return Boolean(
+      currentUser?.id &&
+      !state.blocked &&
+      !$("portal").classList.contains("hidden")
+    );
 
-    if(!currentUser?.id)return;
+  }
 
-    state.busy=true;
+  async function verify(actor,generation){
+
+    if(
+      !allowed() ||
+      currentUser.id!==actor ||
+      state.generation!==generation
+    ){
+
+      clear();
+
+      throw new Error(
+        "Sitzung nicht mehr verfügbar."
+      );
+
+    }
+
+    const {data,error}=
+      await client.auth.getUser();
+
+    if(
+      error ||
+      data?.user?.id!==actor ||
+      !allowed() ||
+      currentUser.id!==actor ||
+      state.generation!==generation
+    ){
+
+      clear();
+
+      throw new Error(
+        "Anmeldung nicht mehr verfügbar."
+      );
+
+    }
+
+  }
+
+  async function rpc(name,args={}){
+
+    if(!allowed()){
+      throw new Error("Anmeldung erforderlich.");
+    }
+
+    if(!Object.prototype.hasOwnProperty.call(
+      functions,name
+    )){
+      throw new Error(
+        "Schnittstelle nicht freigegeben."
+      );
+    }
 
     const actor=currentUser.id;
     const generation=state.generation;
 
-    const output=$("snhlPlayerMailContent");
-    const button=$("snhlPlayerMailCheck");
+    await verify(actor,generation);
 
-    button.disabled=true;
+    const {data,error}=await client.rpc(
+      functions[name],args
+    );
 
-    output.textContent=
-      "Nachrichtenberechtigung wird geprüft...";
+    await verify(actor,generation);
+
+    if(error){
+
+      if(error.code==="42501"){
+        clear();
+      }
+
+      throw error;
+
+    }
+
+    return data;
+
+  }
+
+  function setBusy(value){
+
+    state.busy=value;
+
+    const panel=el("panel");
+
+    if(!panel || state.blocked)return;
+
+    panel.setAttribute(
+      "aria-busy",
+      String(value)
+    );
+
+    if(value){
+
+      for(const control of
+        panel.querySelectorAll(
+          "button,input,select,textarea"
+        )
+      ){
+
+        control.dataset.pmWasDisabled=
+          String(control.disabled);
+
+        control.disabled=true;
+
+      }
+
+    }else{
+
+      for(const control of
+        panel.querySelectorAll(
+          "[data-pm-was-disabled]"
+        )
+      ){
+
+        control.disabled=
+          control.dataset.pmWasDisabled==="true";
+
+        delete control.dataset.pmWasDisabled;
+
+      }
+
+    }
+
+  }
+
+  async function run(action){
+
+    if(state.busy || !allowed())return;
+
+    setBusy(true);
 
     try{
 
-      const {data:authData,error:authError}=
-        await client.auth.getUser();
+      notice("");
 
-      if(
-        authError ||
-        authData?.user?.id!==actor ||
-        state.generation!==generation
-      ){
-        clear();
-        return;
-      }
-
-      const {data,error}=await client.rpc(
-        "snhl_test_contact_sender_context"
-      );
-
-      if(
-        state.generation!==generation ||
-        currentUser?.id!==actor
-      )return;
-
-      if(error)throw error;
-
-      if(
-        data?.sender_id!==actor ||
-        data?.is_test_data!==true ||
-        !["owner","gm","player","free_player"]
-          .includes(data?.sender_role)
-      ){
-        throw new Error(
-          "Ungültiger Nachrichtenkontext."
-        );
-      }
-
-      state.actor=actor;
-
-      const roles={
-        owner:"Clubinhaber",
-        gm:"General Manager",
-        player:"Clubspieler",
-        free_player:"Vereinsloser Spieler"
-      };
-
-      const priorities={
-        urgent:"🔴 Dringlich",
-        normal:"🟡 Normal",
-        low:"🟢 Niedrig"
-      };
-
-      output.replaceChildren();
-
-      const entries=[
-        "Absender: "+
-          data.first_name+" "+data.last_name,
-
-        "Rolle: "+
-          roles[data.sender_role],
-
-        "Club: "+
-          (
-            data.club_display_name ||
-            data.club_name ||
-            "Kein Club / Vereinslos"
-          ),
-
-        "Testzugang: Aktiv"
-      ];
-
-      for(const text of entries){
-
-        const line=document.createElement("p");
-
-        line.textContent=text;
-
-        output.appendChild(line);
-      }
-
-      if(data.show_priority_selection===true){
-
-        const heading=document.createElement("p");
-
-        heading.textContent=
-          "Erlaubte Prioritäten:";
-
-        output.appendChild(heading);
-
-        for(const value of
-          data.allowed_priorities || []){
-
-          if(!Object.prototype.hasOwnProperty.call(
-            priorities,value
-          ))continue;
-
-          const line=document.createElement("p");
-
-          line.textContent=priorities[value];
-
-          output.appendChild(line);
-        }
-
-      }else{
-
-        const line=document.createElement("p");
-
-        line.textContent=
-          "Priorität wird automatisch festgelegt.";
-
-        output.appendChild(line);
-      }
-
-      const result=document.createElement("p");
-
-      result.style.color="#70e6a0";
-
-      result.textContent=
-        "✓ Nachrichtenberechtigung erfolgreich geprüft.";
-
-      output.appendChild(result);
+      await action();
 
     }catch(error){
 
-      if(state.generation!==generation)return;
+      if(!state.blocked){
 
-      output.textContent=
-        "Nachrichtensystem noch nicht freigegeben: "+
-        (error.message || "Zugriff nicht erlaubt");
+        notice(
+          error.message ||
+          "Nachrichtensystem nicht verfügbar.",
+          true
+        );
+
+      }
 
     }finally{
 
-      state.busy=false;
+      setBusy(false);
 
-      button.disabled=state.blocked;
     }
+
+  }
+
+  async function getContext(){
+
+    const data=await rpc("context");
+
+    if(
+      data?.sender_id!==currentUser?.id ||
+      data?.is_test_data!==true ||
+      !["owner","gm","player","free_player"]
+        .includes(data?.sender_role)
+    ){
+
+      clear();
+
+      throw new Error(
+        "Ungültiger Nachrichtenkontext."
+      );
+
+    }
+
+    state.actor=data.sender_id;
+    state.context=data;
+
+    const output=el("identity");
+
+    output.replaceChildren();
+
+    output.append(
+      node(
+        "p",
+        "Absender: "+
+        data.first_name+" "+data.last_name
+      ),
+      node(
+        "p",
+        "Rolle: "+
+        roles[data.sender_role]
+      ),
+      node(
+        "p",
+        "Club: "+
+        (
+          data.club_display_name ||
+          data.club_name ||
+          "Kein Club / Vereinslos"
+        )
+      ),
+      node(
+        "p",
+        "Testzugang: Aktiv"
+      )
+    );
+
+    return data;
+
+  }
+
+  function counter(label,value){
+
+    const card=node("div");
+
+    card.style.background="#071827";
+    card.style.border="1px solid #365477";
+    card.style.borderRadius="10px";
+    card.style.padding="12px";
+
+    const number=node(
+      "strong",
+      Number(value)||0
+    );
+
+    number.style.fontSize="24px";
+    number.style.display="block";
+
+    card.append(
+      number,
+      node("div",label,"small muted")
+    );
+
+    return card;
+
+  }
+
+  async function loadCounters(){
+
+    const data=await rpc("count");
+
+    const output=el("counters");
+
+    output.replaceChildren();
+
+    const values=[
+      ["Ungelesene Anfragen",data.unread_total],
+      ["Ungelesene Antworten",data.unread_reply_total],
+      ["Offen",data.open_total],
+      ["In Bearbeitung",data.in_progress_total],
+      ["Abgeschlossen",data.closed_total],
+      ["Alle Anfragen",data.request_total]
+    ];
+
+    if(state.context?.show_priority_selection){
+
+      for(const key of
+        state.context.allowed_priorities||[]
+      ){
+
+        if(priorities[key]){
+
+          values.push([
+            priorities[key]+" ungelesen",
+            data[key]
+          ]);
+
+        }
+
+      }
+
+    }
+
+    for(const [label,value] of values){
+
+      output.appendChild(
+        counter(label,value)
+      );
+
+    }
+
+  }
+
+  function show(name){
+
+    for(const section of [
+      "mailbox","compose","detail"
+    ]){
+
+      el(section).classList.toggle(
+        "hidden",
+        section!==name
+      );
+
+    }
+
+  }
+
+  async function loadList(){
+
+    const output=el("list");
+
+    output.textContent=
+      "Nachrichten werden geladen...";
+
+    const filter=el("filter").value;
+
+    const data=await rpc("list",{
+      p_status:
+        ["open","in_progress","closed"]
+          .includes(filter)?filter:null,
+      p_unread_only:filter==="unread",
+      p_limit:state.pageSize,
+      p_offset:state.offset
+    });
+
+    output.replaceChildren();
+
+    const rows=Array.isArray(data)?data:[];
+
+    el("previous").disabled=
+      state.offset===0;
+
+    el("next").disabled=
+      rows.length<state.pageSize;
+
+    el("page").textContent=
+      "Seite "+
+      (
+        Math.floor(
+          state.offset/state.pageSize
+        )+1
+      );
+
+    if(!rows.length){
+
+      output.textContent=
+        "Keine Nachrichten vorhanden.";
+
+      return;
+
+    }
+
+    for(const request of rows){
+
+      const item=node(
+        "div",null,"item"
+      );
+
+      const heading=node(
+        "strong",
+        (
+          request.is_unread?"● ":""
+        )+request.subject
+      );
+
+      const meta=node(
+        "p",
+        (
+          categories[request.category] ||
+          request.category
+        )+" · "+
+        (
+          priorities[request.priority] ||
+          request.priority
+        ),
+        "small muted"
+      );
+
+      const status=node(
+        "p",
+        "Status: "+
+        (
+          statuses[request.status] ||
+          request.status
+        )
+      );
+
+      const replies=node(
+        "p",
+        "Antworten: "+
+        (request.reply_count||0)+
+        " | Ungelesen: "+
+        (request.unread_reply_count||0),
+        "small muted"
+      );
+
+      const timestamp=node(
+        "p",
+        date(request.updated_at),
+        "small muted"
+      );
+
+      const button=node(
+        "button","Nachricht öffnen"
+      );
+
+      button.type="button";
+
+      button.onclick=()=>run(
+        ()=>openDetail(request.id)
+      );
+
+      item.append(
+        heading,
+        meta,
+        status,
+        replies,
+        timestamp,
+        button
+      );
+
+      output.appendChild(item);
+
+    }
+
+  }
+
+  async function loadMailbox(){
+
+    await getContext();
+
+    await loadCounters();
+
+    await loadList();
+
+    show("mailbox");
+
+  }
+
+  async function openCompose(){
+
+    const context=await getContext();
+
+    const category=el("category");
+    const priority=el("priority");
+
+    category.replaceChildren();
+    priority.replaceChildren();
+
+    for(const key of
+      context.allowed_categories||[]
+    ){
+
+      if(!categories[key])continue;
+
+      const option=node(
+        "option",categories[key]
+      );
+
+      option.value=key;
+
+      category.appendChild(option);
+
+    }
+
+    for(const key of
+      context.allowed_priorities||[]
+    ){
+
+      if(!priorities[key])continue;
+
+      const option=node(
+        "option",priorities[key]
+      );
+
+      option.value=key;
+
+      priority.appendChild(option);
+
+    }
+
+    if(
+      (context.allowed_priorities||[])
+        .includes("normal")
+    ){
+
+      priority.value="normal";
+
+    }
+
+    el("priorityWrap").classList.toggle(
+      "hidden",
+      context.show_priority_selection!==true
+    );
+
+    el("automaticPriority").classList.toggle(
+      "hidden",
+      context.show_priority_selection===true
+    );
+
+    show("compose");
+
+  }
+
+  async function sendMessage(){
+
+    const context=await getContext();
+
+    const category=el("category").value;
+
+    const priority=
+      context.show_priority_selection===true
+        ?el("priority").value
+        :null;
+
+    const subject=el("subject").value.trim();
+    const message=el("body").value.trim();
+
+    if(!subject || !message){
+
+      throw new Error(
+        "Bitte Betreff und Nachricht eingeben."
+      );
+
+    }
+
+    if(
+      !(context.allowed_categories||[])
+        .includes(category)
+    ){
+
+      throw new Error(
+        "Kategorie nicht erlaubt."
+      );
+
+    }
+
+    if(
+      priority!==null &&
+      !(context.allowed_priorities||[])
+        .includes(priority)
+    ){
+
+      throw new Error(
+        "Priorität nicht erlaubt."
+      );
+
+    }
+
+    if(!confirm(
+      "Nachricht an die Liga-Leitung senden?"
+    ))return;
+
+    const id=await rpc("send",{
+      p_category:category,
+      p_priority:priority,
+      p_subject:subject,
+      p_message:message
+    });
+
+    if(typeof id!=="string" || !id){
+
+      throw new Error(
+        "Versand konnte nicht bestätigt werden."
+      );
+
+    }
+
+    el("subject").value="";
+    el("body").value="";
+
+    state.offset=0;
+
+    await loadMailbox();
+
+    await openDetail(id);
+
+    notice("Nachricht erfolgreich gesendet.");
+
+  }
+
+  async function openDetail(id){
+
+    state.selected=id;
+    state.replyOffset=0;
+
+    el("replyBody").value="";
+
+    await loadDetail();
+
+  }
+
+  async function loadDetail(){
+
+    const id=state.selected;
+
+    if(!id)return;
+
+    const request=await rpc("detail",{
+      p_request_id:id
+    });
+
+    if(!request || request.id!==id){
+
+      throw new Error(
+        "Nachricht nicht verfügbar."
+      );
+
+    }
+
+    const output=el("detailContent");
+
+    output.replaceChildren();
+
+    const subject=node(
+      "h3",request.subject
+    );
+
+    const sender=node(
+      "p",
+      "Absender: "+
+      request.sender_first_name+" "+
+      request.sender_last_name
+    );
+
+    const club=node(
+      "p",
+      "Club: "+
+      (
+        request.club_name ||
+        "Kein Club / Vereinslos"
+      )
+    );
+
+    const category=node(
+      "p",
+      "Kategorie: "+
+      (
+        categories[request.category] ||
+        request.category
+      )
+    );
+
+    const priority=node(
+      "p",
+      "Priorität: "+
+      (
+        priorities[request.priority] ||
+        request.priority
+      )
+    );
+
+    const status=node(
+      "p",
+      "Status: "+
+      (
+        statuses[request.status] ||
+        request.status
+      )
+    );
+
+    const body=node(
+      "div",request.message,"notice"
+    );
+
+    body.style.whiteSpace="pre-wrap";
+    body.style.overflowWrap="anywhere";
+
+    output.append(
+      subject,
+      sender,
+      club,
+      category,
+      priority,
+      status,
+      node(
+        "p",
+        date(request.created_at),
+        "small muted"
+      ),
+      body
+    );
+
+    el("replyForm").classList.toggle(
+      "hidden",
+      request.can_reply!==true
+    );
+
+    el("closedNotice").classList.toggle(
+      "hidden",
+      request.can_reply===true
+    );
+
+    show("detail");
+
+    await loadReplies();
+
+  }
+
+  async function loadReplies(){
+
+    const id=state.selected;
+
+    if(!id)return;
+
+    const data=await rpc("replies",{
+      p_request_id:id,
+      p_limit:state.replyPageSize,
+      p_offset:state.replyOffset
+    });
+
+    const rows=Array.isArray(data)?data:[];
+
+    const output=el("replies");
+
+    output.replaceChildren();
+
+    const unread=[];
+
+    for(const reply of rows){
+
+      if(reply.request_id!==id)continue;
+
+      const item=node(
+        "div",null,"item"
+      );
+
+      const sender=node(
+        "strong",
+        reply.sender_display_name ||
+        roles[reply.sender_role] ||
+        "Absender"
+      );
+
+      const timestamp=node(
+        "p",
+        date(reply.created_at),
+        "small muted"
+      );
+
+      const body=node(
+        "div",reply.message
+      );
+
+      body.style.whiteSpace="pre-wrap";
+      body.style.overflowWrap="anywhere";
+
+      item.append(
+        sender,
+        timestamp,
+        body
+      );
+
+      if(reply.sender_role==="league"){
+
+        item.style.borderLeft=
+          "3px solid #397cf4";
+
+        item.style.paddingLeft="12px";
+
+        if(reply.is_unread===true){
+
+          unread.push(reply.id);
+
+        }
+
+      }
+
+      output.appendChild(item);
+
+    }
+
+    if(!rows.length){
+
+      output.textContent=
+        "Noch keine Antworten vorhanden.";
+
+    }
+
+    el("replyPrevious").disabled=
+      state.replyOffset===0;
+
+    el("replyNext").disabled=
+      rows.length<state.replyPageSize;
+
+    el("replyPage").textContent=
+      "Seite "+
+      (
+        Math.floor(
+          state.replyOffset/state.replyPageSize
+        )+1
+      );
+
+    if(unread.length){
+
+      await rpc("read",{
+        p_request_id:id,
+        p_reply_ids:unread
+      });
+
+      await loadCounters();
+
+    }
+
+  }
+
+  async function sendReply(){
+
+    const id=state.selected;
+
+    if(!id)return;
+
+    const message=
+      el("replyBody").value.trim();
+
+    if(!message){
+
+      throw new Error(
+        "Bitte eine Antwort eingeben."
+      );
+
+    }
+
+    const request=await rpc("detail",{
+      p_request_id:id
+    });
+
+    if(
+      request?.id!==id ||
+      request.can_reply!==true
+    ){
+
+      throw new Error(
+        "Diese Anfrage ist abgeschlossen."
+      );
+
+    }
+
+    if(!confirm("Antwort senden?"))return;
+
+    const result=await rpc("reply",{
+      p_request_id:id,
+      p_message:message
+    });
+
+    if(!result){
+
+      throw new Error(
+        "Antwort konnte nicht bestätigt werden."
+      );
+
+    }
+
+    el("replyBody").value="";
+
+    const updated=await rpc("detail",{
+      p_request_id:id
+    });
+
+    const total=Number(
+      updated?.reply_count
+    )||1;
+
+    state.replyOffset=
+      Math.floor(
+        (total-1)/state.replyPageSize
+      )*state.replyPageSize;
+
+    await loadDetail();
+
+    await loadCounters();
+
+    notice("Antwort erfolgreich gesendet.");
+
   }
 
   function install(){
 
-    if($("snhlPlayerMailPanel"))return;
+    if(el("panel"))return;
 
-    const panel=document.createElement("section");
+    const panel=document.createElement(
+      "section"
+    );
 
-    panel.id="snhlPlayerMailPanel";
-
+    panel.id="snhlPM_panel";
     panel.className="panel";
 
     panel.innerHTML=`
+
       <h2>✉️ Meine Nachrichten</h2>
 
       <div class="notice">
-        Persönliche Kommunikation mit der Liga-Leitung.
-        Andere Clubmitglieder können deine persönlichen
-        Nachrichten nicht über dieses Postfach einsehen.
+        Persönliche Kommunikation mit der
+        Liga-Leitung. Andere Clubmitglieder
+        können deine persönlichen Nachrichten
+        nicht über dieses Postfach einsehen.
       </div>
 
       <p class="muted">
-        Nachrichtensystem im geschützten Testbetrieb.
+        Nachrichtensystem im geschützten
+        Testbetrieb.
       </p>
 
       <button
-        id="snhlPlayerMailCheck"
-        type="button">
-        Nachrichtenberechtigung prüfen
+        id="snhlPM_open"
+        type="button"
+        class="primary">
+        Postfach öffnen / aktualisieren
       </button>
 
-      <div
-        id="snhlPlayerMailContent"
+      <div id="snhlPM_identity"></div>
+
+      <p
+        id="snhlPM_notice"
+        role="status"
         aria-live="polite">
+      </p>
+
+      <div
+        id="snhlPM_counters"
+        style="
+          display:grid;
+          grid-template-columns:
+            repeat(2,minmax(0,1fr));
+          gap:10px;
+          margin:15px 0;
+        ">
       </div>
+
+      <div id="snhlPM_mailbox" class="hidden">
+
+        <button
+          id="snhlPM_new"
+          type="button"
+          class="primary">
+          + Neue Nachricht
+        </button>
+
+        <label for="snhlPM_filter">
+          Nachrichten filtern
+        </label>
+
+        <select id="snhlPM_filter">
+          <option value="all">
+            Alle Nachrichten
+          </option>
+          <option value="unread">
+            Ungelesen
+          </option>
+          <option value="open">
+            Offen
+          </option>
+          <option value="in_progress">
+            In Bearbeitung
+          </option>
+          <option value="closed">
+            Abgeschlossen
+          </option>
+        </select>
+
+        <div id="snhlPM_list"></div>
+
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          align-items:center;
+          gap:10px;
+          margin-top:15px;
+        ">
+
+          <button
+            id="snhlPM_previous"
+            type="button">
+            Zurück
+          </button>
+
+          <span id="snhlPM_page"></span>
+
+          <button
+            id="snhlPM_next"
+            type="button">
+            Weiter
+          </button>
+
+        </div>
+
+      </div>
+
+      <div id="snhlPM_compose" class="hidden">
+
+        <h3>Neue Nachricht</h3>
+
+        <form id="snhlPM_composeForm">
+
+          <label for="snhlPM_category">
+            Kategorie
+          </label>
+
+          <select
+            id="snhlPM_category"
+            required>
+          </select>
+
+          <div id="snhlPM_priorityWrap">
+
+            <label for="snhlPM_priority">
+              Priorität
+            </label>
+
+            <select id="snhlPM_priority">
+            </select>
+
+          </div>
+
+          <p
+            id="snhlPM_automaticPriority"
+            class="muted hidden">
+            Priorität wird automatisch
+            auf Normal gesetzt.
+          </p>
+
+          <label for="snhlPM_subject">
+            Betreff *
+          </label>
+
+          <input
+            id="snhlPM_subject"
+            type="text"
+            required>
+
+          <label for="snhlPM_body">
+            Nachricht *
+          </label>
+
+          <textarea
+            id="snhlPM_body"
+            required>
+          </textarea>
+
+          <button
+            type="submit"
+            class="primary">
+            Nachricht senden
+          </button>
+
+          <button
+            id="snhlPM_cancel"
+            type="button"
+            class="primary">
+            Zurück zum Postfach
+          </button>
+
+        </form>
+
+      </div>
+
+      <div id="snhlPM_detail" class="hidden">
+
+        <button
+          id="snhlPM_back"
+          type="button">
+          ← Zurück zum Postfach
+        </button>
+
+        <div id="snhlPM_detailContent"></div>
+
+        <h3>Nachrichtenverlauf</h3>
+
+        <div id="snhlPM_replies"></div>
+
+        <div style="
+          display:flex;
+          flex-wrap:wrap;
+          align-items:center;
+          gap:10px;
+          margin-top:15px;
+        ">
+
+          <button
+            id="snhlPM_replyPrevious"
+            type="button">
+            Zurück
+          </button>
+
+          <span id="snhlPM_replyPage"></span>
+
+          <button
+            id="snhlPM_replyNext"
+            type="button">
+            Weiter
+          </button>
+
+        </div>
+
+        <form id="snhlPM_replyForm">
+
+          <label for="snhlPM_replyBody">
+            Deine Antwort
+          </label>
+
+          <textarea
+            id="snhlPM_replyBody"
+            required>
+          </textarea>
+
+          <button
+            type="submit"
+            class="primary">
+            Antwort senden
+          </button>
+
+        </form>
+
+        <p
+          id="snhlPM_closedNotice"
+          class="notice hidden">
+          Diese Anfrage ist abgeschlossen.
+          Weitere Antworten sind nicht möglich.
+        </p>
+
+      </div>
+
     `;
 
-    const portal=$("portal");
+    $("portal")
+      .firstElementChild
+      .after(panel);
 
-    portal.firstElementChild.after(panel);
+    el("open").onclick=()=>run(async()=>{
 
-    $("snhlPlayerMailCheck").onclick=
-      checkAccess;
+      state.offset=0;
+
+      await loadMailbox();
+
+    });
+
+    el("new").onclick=()=>run(
+      openCompose
+    );
+
+    el("filter").onchange=()=>run(async()=>{
+
+      state.offset=0;
+
+      await loadList();
+
+    });
+
+    el("previous").onclick=()=>run(async()=>{
+
+      state.offset=Math.max(
+        0,state.offset-state.pageSize
+      );
+
+      await loadList();
+
+    });
+
+    el("next").onclick=()=>run(async()=>{
+
+      state.offset+=state.pageSize;
+
+      await loadList();
+
+    });
+
+    el("composeForm").onsubmit=event=>{
+
+      event.preventDefault();
+
+      run(sendMessage);
+
+    };
+
+    el("cancel").onclick=()=>run(
+      loadMailbox
+    );
+
+    el("back").onclick=()=>run(async()=>{
+
+      state.selected=null;
+
+      el("detailContent").replaceChildren();
+      el("replies").replaceChildren();
+      el("replyBody").value="";
+
+      await loadMailbox();
+
+    });
+
+    el("replyForm").onsubmit=event=>{
+
+      event.preventDefault();
+
+      run(sendReply);
+
+    };
+
+    el("replyPrevious").onclick=
+      ()=>run(async()=>{
+
+        state.replyOffset=Math.max(
+          0,
+          state.replyOffset-state.replyPageSize
+        );
+
+        await loadReplies();
+
+      });
+
+    el("replyNext").onclick=
+      ()=>run(async()=>{
+
+        state.replyOffset+=state.replyPageSize;
+
+        await loadReplies();
+
+      });
 
     $("logout").addEventListener(
       "click",clear
@@ -1156,10 +2281,14 @@ const snhlPlayerMail = (() => {
             session.user.id!==currentUser.id
           )
         ){
+
           clear();
+
         }
+
       }
     );
+
   }
 
   return {install,clear};
@@ -1168,7 +2297,7 @@ const snhlPlayerMail = (() => {
 
 snhlPlayerMail.install();
 
-/* ENDE SPIELERPORTAL NACHRICHTENTEST */
+/* ENDE SPIELERPORTAL POSTFACH */
 </script>
 </body>
 </html>
