@@ -1,4 +1,5 @@
-/* SWISS NHL LEAGUE - 20ZF.16C */
+
+/* SWISS NHL LEAGUE - 20ZF.16E */
 (()=>{
 "use strict";
 
@@ -57,13 +58,16 @@ let busy=false;
 let actor=null;
 let requiredSelection=false;
 let dialog;
-let select;
+let searchInput;
+let languageList;
 let saveButton;
-let notice;
 let cancelButton;
+let closeButton;
 let changeButton;
+let notice;
 let savedScrollX=0;
 let savedScrollY=0;
+let initialized=false;
 
 function languageLabel(language){
 
@@ -86,22 +90,41 @@ return german;
 return german+" ("+native+")";
 }
 
+function normalize(value){
+
+return String(value??"")
+.toLowerCase()
+.normalize("NFD")
+.replace(/[\u0300-\u036f]/g,"")
+.trim();
+
+}
+
 function readLocal(){
+
 try{
 return localStorage.getItem(STORAGE_KEY)||"";
 }catch(error){
 return "";
 }
+
 }
 
 function writeLocal(code){
-localStorage.setItem(STORAGE_KEY,code);
+
+localStorage.setItem(
+STORAGE_KEY,
+code
+);
+
 }
 
 function valid(code){
+
 return languages.some(
 item=>item.language_code===code
 );
+
 }
 
 function node(tag,text){
@@ -113,24 +136,13 @@ element.textContent=text;
 }
 
 return element;
+
 }
 
 function setNotice(text){
+
 notice.textContent=text;
-}
 
-function setBusy(value){
-
-busy=value;
-
-select.disabled=value;
-
-saveButton.disabled=
-value||!valid(selected);
-
-cancelButton.disabled=value;
-
-changeButton.disabled=value;
 }
 
 function saveScroll(){
@@ -148,9 +160,7 @@ const y=savedScrollY;
 function restore(){
 
 const root=document.documentElement;
-
-const previous=
-root.style.scrollBehavior;
+const previous=root.style.scrollBehavior;
 
 root.style.scrollBehavior="auto";
 
@@ -174,12 +184,39 @@ function focusWithoutScroll(element){
 if(!element)return;
 
 try{
+
 element.focus({
 preventScroll:true
 });
+
 }catch(error){
+
 element.focus();
+
 }
+
+}
+
+function setBusy(value){
+
+busy=value;
+
+searchInput.disabled=value;
+
+saveButton.disabled=
+value||!valid(selected);
+
+cancelButton.disabled=value;
+closeButton.disabled=value;
+changeButton.disabled=value;
+
+languageList.querySelectorAll(
+"button"
+).forEach(button=>{
+
+button.disabled=value;
+
+});
 
 }
 
@@ -189,9 +226,14 @@ activeLanguage=code;
 
 document.documentElement.lang=code;
 
+const rtl=[
+"ar","he","fa","ur",
+"ps","dv","yi","sd",
+"ug","ckb"
+];
+
 document.documentElement.dir=
-["ar","he","fa","ur","ps","dv","yi"]
-.includes(code)
+rtl.includes(code.split("-")[0])
 ?"rtl":"ltr";
 
 const language=languages.find(
@@ -204,17 +246,159 @@ changeButton.textContent=
 changeButton.dir="ltr";
 
 window.dispatchEvent(
-new CustomEvent("snhl:language-changed",{
+new CustomEvent(
+"snhl:language-changed",
+{
 detail:{language:code}
-})
+}
+)
 );
+
+}
+
+function updateSelection(){
+
+languageList.querySelectorAll(
+".snhl-language-option"
+).forEach(button=>{
+
+const active=
+button.dataset.language===selected;
+
+button.classList.toggle(
+"snhl-selected",
+active
+);
+
+button.setAttribute(
+"aria-pressed",
+String(active)
+);
+
+const check=button.querySelector(
+".snhl-language-check"
+);
+
+if(check){
+
+check.textContent=active?"✓":"";
+
+}
+
+});
+
+saveButton.disabled=
+busy||!valid(selected);
+
+}
+
+function renderLanguages(){
+
+const query=normalize(
+searchInput.value
+);
+
+const filtered=languages.filter(
+language=>{
+
+const searchable=normalize(
+languageLabel(language)+" "+
+language.language_code+" "+
+(language.native_name||"")+" "+
+(language.german_name||"")
+);
+
+return searchable.includes(query);
+
+}
+);
+
+languageList.replaceChildren();
+
+if(!filtered.length){
+
+const empty=node(
+"div",
+"Keine Sprache gefunden / No language found"
+);
+
+empty.className=
+"snhl-language-empty";
+
+languageList.appendChild(empty);
+
+return;
+
+}
+
+for(const language of filtered){
+
+const code=language.language_code;
+
+const button=node("button");
+
+button.type="button";
+
+button.className=
+"snhl-language-option";
+
+button.dataset.language=code;
+
+button.dir="ltr";
+
+button.disabled=busy;
+
+const label=node(
+"span",
+languageLabel(language)
+);
+
+label.className=
+"snhl-language-label";
+
+const check=node(
+"span",
+""
+);
+
+check.className=
+"snhl-language-check";
+
+check.setAttribute(
+"aria-hidden",
+"true"
+);
+
+button.append(label,check);
+
+button.addEventListener(
+"click",
+event=>{
+
+event.preventDefault();
+
+if(busy)return;
+
+selected=code;
+
+updateSelection();
+
+setNotice("");
+
+}
+);
+
+languageList.appendChild(button);
+
+}
+
+updateSelection();
+
 }
 
 function openSelection(required){
 
-if(busy||dialog.open){
-return;
-}
+if(busy||dialog.open)return;
 
 requiredSelection=Boolean(required);
 
@@ -226,9 +410,13 @@ selected=valid(activeLanguage)
 ?readLocal()
 :"";
 
-select.value=selected;
+searchInput.value="";
 
-cancelButton.hidden=requiredSelection;
+cancelButton.hidden=
+requiredSelection;
+
+closeButton.hidden=
+requiredSelection;
 
 dialog.classList.toggle(
 "snhl-required",
@@ -242,10 +430,13 @@ dialog.classList.toggle(
 
 setNotice("");
 
+renderLanguages();
+
 setBusy(false);
 
 changeButton.setAttribute(
-"aria-expanded","true"
+"aria-expanded",
+"true"
 );
 
 if(requiredSelection){
@@ -260,24 +451,51 @@ restoreScroll();
 
 }
 
-focusWithoutScroll(select);
+focusWithoutScroll(dialog);
 
 if(!requiredSelection){
+
 restoreScroll();
+
+}
+
+const active=languageList.querySelector(
+".snhl-selected"
+);
+
+if(active){
+
+languageList.scrollTop=
+Math.max(
+0,
+active.offsetTop-
+languageList.offsetTop-
+languageList.clientHeight/2+
+active.offsetHeight/2
+);
+
+}else{
+
+languageList.scrollTop=0;
+
 }
 
 }
 
 function closeSelection(){
 
-const wasRequired=requiredSelection;
+const wasRequired=
+requiredSelection;
 
 if(dialog.open){
+
 dialog.close();
+
 }
 
 changeButton.setAttribute(
-"aria-expanded","false"
+"aria-expanded",
+"false"
 );
 
 requiredSelection=false;
@@ -301,38 +519,57 @@ const {data,error}=await client.rpc(
 if(error)throw error;
 
 if(!Array.isArray(data)||!data.length){
+
 throw new Error(
 "Keine Sprachen verfügbar."
 );
+
 }
 
-languages=data;
+const seen=new Set();
 
-select.replaceChildren();
+languages=data.filter(language=>{
 
-const placeholder=node(
-"option",
-"Sprache auswählen / Select language"
-);
+const code=language?.language_code;
 
-placeholder.value="";
-placeholder.disabled=true;
-placeholder.selected=true;
+if(
+typeof code!=="string"||
+!code||
+seen.has(code)
+){
 
-select.appendChild(placeholder);
+return false;
 
-for(const language of languages){
-
-const option=node(
-"option",
-languageLabel(language)
-);
-
-option.value=language.language_code;
-option.dir="ltr";
-
-select.appendChild(option);
 }
+
+seen.add(code);
+
+return true;
+
+});
+
+languages.sort((a,b)=>
+
+languageLabel(a).localeCompare(
+languageLabel(b),
+"de",
+{
+sensitivity:"base"
+}
+)
+
+);
+
+if(!languages.length){
+
+throw new Error(
+"Keine gültigen Sprachen verfügbar."
+);
+
+}
+
+renderLanguages();
+
 }
 
 async function getActor(){
@@ -343,23 +580,27 @@ await client.auth.getSession();
 if(error)throw error;
 
 if(!data.session){
+
 return null;
+
 }
 
-const result=await client.auth.getUser();
+const result=
+await client.auth.getUser();
 
 if(result.error){
+
 throw result.error;
+
 }
 
 return result.data.user?.id||null;
+
 }
 
 async function saveLanguage(){
 
-if(busy||!valid(selected)){
-return;
-}
+if(busy||!valid(selected))return;
 
 const code=selected;
 
@@ -371,17 +612,21 @@ setNotice(
 
 try{
 
-const currentActor=await getActor();
+const currentActor=
+await getActor();
 
 if(currentActor!==actor){
+
 throw new Error(
 "Sitzung geändert. Bitte Seite neu laden."
 );
+
 }
 
 if(currentActor){
 
-const {data,error}=await client.rpc(
+const {data,error}=
+await client.rpc(
 "snhl_set_my_language",
 {
 p_language_code:code
@@ -391,16 +636,21 @@ p_language_code:code
 if(error)throw error;
 
 if(data!==code){
+
 throw new Error(
 "Sprache konnte nicht gespeichert werden."
 );
+
 }
 
 if(await getActor()!==currentActor){
+
 throw new Error(
 "Sitzung geändert. Bitte Seite neu laden."
 );
+
 }
+
 }
 
 writeLocal(code);
@@ -428,6 +678,7 @@ error
 setBusy(false);
 
 }
+
 }
 
 function installDesign(){
@@ -440,7 +691,7 @@ style.textContent=`
 
 #snhlLanguageDialog{
 box-sizing:border-box;
-width:calc(100% - 32px);
+width:calc(100% - 28px);
 max-width:480px;
 max-height:85dvh;
 overflow:auto;
@@ -448,10 +699,11 @@ background:#10233a;
 color:#f5f9ff;
 border:1px solid #40658c;
 border-radius:16px;
-padding:24px;
-text-align:center;
+padding:20px;
+text-align:left;
 box-shadow:0 15px 60px #0009;
 direction:ltr;
+font-family:inherit;
 }
 
 #snhlLanguageDialog:not([open]){
@@ -477,10 +729,7 @@ bottom:auto;
 margin:0;
 transform:translate(-50%,-50%);
 z-index:10000;
-width:calc(100% - 32px);
-max-width:420px;
-max-height:80dvh;
-padding:20px;
+max-height:85dvh;
 }
 
 #snhlLanguageDialog.snhl-optional::backdrop{
@@ -488,55 +737,175 @@ background:transparent;
 }
 
 #snhlLanguageDialog img{
-width:150px;
+display:block;
+width:120px;
 max-width:100%;
 height:auto;
-margin-bottom:18px;
+margin:0 auto 15px;
 }
 
 #snhlLanguageDialog.snhl-optional img{
 display:none;
 }
 
+#snhlLanguageDialog .snhl-language-heading{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+margin-bottom:5px;
+}
+
 #snhlLanguageDialog h2{
-margin:10px 0;
-font-size:23px;
+margin:0;
+font-size:22px;
+font-weight:800;
+line-height:1.3;
+color:#f5f9ff;
 }
 
 #snhlLanguageDialog p{
+margin:6px 0 16px;
 color:#a2b8d1;
-line-height:1.6;
+font-size:14px;
+line-height:1.5;
 }
 
-#snhlLanguageDialog select{
+#snhlLanguageClose{
+display:flex;
+align-items:center;
+justify-content:center;
+width:34px;
+height:34px;
+flex:0 0 34px;
+background:#193552;
+color:#f5f9ff;
+border:1px solid #40658c;
+border-radius:8px;
+font-size:24px;
+line-height:1;
+cursor:pointer;
+padding:0;
+}
+
+#snhlLanguageSearch{
+box-sizing:border-box;
 width:100%;
-max-width:100%;
-padding:15px;
-margin:15px 0;
+height:46px;
+padding:12px;
+margin:0 0 12px;
 background:#071321;
-color:white;
-border:1px solid #47719b;
-border-radius:8px;
+color:#f5f9ff;
+border:1px solid #40658c;
+border-radius:9px;
 font-size:16px;
+outline:none;
 direction:ltr;
 text-align:left;
 }
 
-#snhlLanguageDialog option{
-direction:ltr;
-text-align:left;
+#snhlLanguageSearch:focus{
+border-color:#1685ff;
+box-shadow:0 0 0 2px #1685ff33;
 }
 
-#snhlLanguageDialog button{
+#snhlLanguageSearch::placeholder{
+color:#a2b8d1;
+}
+
+#snhlLanguageList{
+position:relative;
+display:flex;
+flex-direction:column;
+gap:6px;
+max-height:300px;
+max-height:min(300px,38dvh);
+overflow-y:auto;
+overscroll-behavior:contain;
+-webkit-overflow-scrolling:touch;
+padding:2px 4px 2px 0;
+margin:0 0 14px;
+scrollbar-width:thin;
+scrollbar-color:#40658c #10233a;
+}
+
+#snhlLanguageList .snhl-language-option{
+box-sizing:border-box;
+display:flex;
+align-items:center;
+justify-content:space-between;
+flex-shrink:0;
+gap:10px;
 width:100%;
-padding:14px;
-margin-top:10px;
+min-height:48px;
+padding:12px;
+margin:0;
+background:#193552;
+border:1px solid #294767;
 border-radius:8px;
-border:0;
+color:#f5f9ff;
+font-size:15px;
+font-weight:600;
+line-height:1.4;
+text-align:left;
+cursor:pointer;
+white-space:normal;
+direction:ltr;
+}
+
+#snhlLanguageList .snhl-language-option.snhl-selected{
 background:#086fe0;
-color:white;
+border-color:#419aff;
+color:#fff;
+}
+
+#snhlLanguageList .snhl-language-option:focus-visible{
+outline:2px solid #80bfff;
+outline-offset:1px;
+}
+
+#snhlLanguageList .snhl-language-label{
+flex:1;
+min-width:0;
+overflow-wrap:anywhere;
+unicode-bidi:isolate;
+}
+
+#snhlLanguageList .snhl-language-check{
+width:20px;
+flex:0 0 20px;
+text-align:center;
+font-size:18px;
+font-weight:bold;
+}
+
+#snhlLanguageList .snhl-language-empty{
+padding:20px 10px;
+color:#a2b8d1;
+font-size:14px;
+text-align:center;
+}
+
+#snhlLanguageSave,
+#snhlLanguageCancel,
+#snhlLanguageReload{
+box-sizing:border-box;
+width:100%;
+min-height:46px;
+padding:12px;
+margin-top:8px;
+border-radius:8px;
+border:1px solid #419aff;
+background:#086fe0;
+color:#fff;
 font-weight:bold;
 font-size:16px;
+cursor:pointer;
+}
+
+#snhlLanguageCancel{
+background:#193552;
+border-color:#40658c;
 }
 
 #snhlLanguageDialog button:disabled{
@@ -545,24 +914,26 @@ cursor:not-allowed;
 }
 
 #snhlLanguageDialog button[hidden]{
-display:none;
-}
-
-#snhlLanguageCancel{
-background:#193552!important;
+display:none!important;
 }
 
 #snhlLanguageNotice{
-margin-top:15px;
+margin-top:10px;
 color:#ffb7b7;
+font-size:14px;
+line-height:1.5;
 overflow-wrap:anywhere;
+}
+
+#snhlLanguageNotice:empty{
+display:none;
 }
 
 #snhlLanguageChange{
 background:#142b47;
 border:1px solid #40658c;
 border-radius:7px;
-color:white;
+color:#fff;
 padding:11px 15px;
 font-weight:bold;
 cursor:pointer;
@@ -584,6 +955,23 @@ flex-wrap:wrap;
 max-width:100%;
 }
 
+@media(max-height:500px){
+
+#snhlLanguageDialog{
+padding:14px;
+max-height:90dvh;
+}
+
+#snhlLanguageList{
+max-height:30dvh;
+}
+
+#snhlLanguageDialog img{
+width:75px;
+}
+
+}
+
 `;
 
 document.head.appendChild(style);
@@ -592,10 +980,16 @@ dialog=node("dialog");
 
 dialog.id="snhlLanguageDialog";
 dialog.dir="ltr";
+dialog.tabIndex=-1;
 
 dialog.setAttribute(
 "aria-labelledby",
 "snhlLanguageTitle"
+);
+
+dialog.setAttribute(
+"data-no-translate",
+""
 );
 
 const logo=node("img");
@@ -605,31 +999,85 @@ logo.src=
 
 logo.alt="Swiss NHL League";
 
+const headingRow=node("div");
+
+headingRow.className=
+"snhl-language-heading";
+
 const heading=node(
 "h2",
 "Sprache auswählen"
 );
 
-heading.id="snhlLanguageTitle";
+heading.id=
+"snhlLanguageTitle";
+
+closeButton=node(
+"button",
+"×"
+);
+
+closeButton.id=
+"snhlLanguageClose";
+
+closeButton.type="button";
+
+closeButton.setAttribute(
+"aria-label",
+"Schliessen / Close"
+);
+
+headingRow.append(
+heading,
+closeButton
+);
 
 const subtitle=node(
 "p",
 "Select your language"
 );
 
-select=node("select");
+searchInput=node("input");
 
-select.dir="ltr";
+searchInput.id=
+"snhlLanguageSearch";
 
-select.setAttribute(
+searchInput.type="search";
+
+searchInput.placeholder=
+"Sprache suchen / Search";
+
+searchInput.autocomplete="off";
+
+searchInput.spellcheck=false;
+
+searchInput.setAttribute(
 "aria-label",
-"Sprache / Language"
+"Sprache suchen / Search language"
+);
+
+languageList=node("div");
+
+languageList.id=
+"snhlLanguageList";
+
+languageList.setAttribute(
+"role",
+"group"
+);
+
+languageList.setAttribute(
+"aria-label",
+"Verfügbare Sprachen / Available languages"
 );
 
 saveButton=node(
 "button",
 "Weiter / Continue"
 );
+
+saveButton.id=
+"snhlLanguageSave";
 
 saveButton.type="button";
 saveButton.disabled=true;
@@ -639,12 +1087,15 @@ cancelButton=node(
 "Abbrechen / Cancel"
 );
 
-cancelButton.id="snhlLanguageCancel";
+cancelButton.id=
+"snhlLanguageCancel";
+
 cancelButton.type="button";
 
 notice=node("div");
 
-notice.id="snhlLanguageNotice";
+notice.id=
+"snhlLanguageNotice";
 
 notice.setAttribute(
 "role",
@@ -658,9 +1109,10 @@ notice.setAttribute(
 
 dialog.append(
 logo,
-heading,
+headingRow,
 subtitle,
-select,
+searchInput,
+languageList,
 saveButton,
 cancelButton,
 notice
@@ -673,10 +1125,17 @@ changeButton=node(
 "🌎 Sprache / Language"
 );
 
-changeButton.id="snhlLanguageChange";
+changeButton.id=
+"snhlLanguageChange";
+
 changeButton.type="button";
 changeButton.disabled=true;
 changeButton.dir="ltr";
+
+changeButton.setAttribute(
+"data-no-translate",
+""
+);
 
 changeButton.setAttribute(
 "aria-controls",
@@ -689,7 +1148,9 @@ changeButton.setAttribute(
 );
 
 const actions=
-document.querySelector("header .actions");
+document.querySelector(
+"header .actions"
+);
 
 if(actions){
 
@@ -701,21 +1162,26 @@ const header=
 document.querySelector("header");
 
 if(header){
+
 header.appendChild(changeButton);
+
 }else{
+
 document.body.prepend(changeButton);
-}
 
 }
 
-select.addEventListener(
-"change",
+}
+
+searchInput.addEventListener(
+"input",
 ()=>{
 
-selected=select.value;
+if(busy)return;
 
-saveButton.disabled=
-busy||!valid(selected);
+renderLanguages();
+
+languageList.scrollTop=0;
 
 }
 );
@@ -728,15 +1194,23 @@ saveLanguage();
 
 };
 
-cancelButton.onclick=event=>{
+function cancelSelection(event){
 
 event.preventDefault();
 
 if(!busy&&!requiredSelection){
+
 closeSelection();
+
 }
 
-};
+}
+
+cancelButton.onclick=
+cancelSelection;
+
+closeButton.onclick=
+cancelSelection;
 
 changeButton.onclick=event=>{
 
@@ -749,7 +1223,9 @@ if(busy)return;
 if(dialog.open){
 
 if(!requiredSelection){
+
 closeSelection();
+
 }
 
 }else{
@@ -767,7 +1243,9 @@ event=>{
 event.preventDefault();
 
 if(!busy&&!requiredSelection){
+
 closeSelection();
+
 }
 
 }
@@ -802,14 +1280,18 @@ if(
 requiredSelection||
 busy
 ){
+
 return;
+
 }
 
 if(
 dialog.contains(event.target)||
 changeButton.contains(event.target)
 ){
+
 return;
+
 }
 
 closeSelection();
@@ -854,7 +1336,7 @@ const fail=results.length-pass;
 
 window.SNHL_LANGUAGE_LABEL_TEST={
 
-version:"20ZF.16C",
+version:"20ZF.16E",
 
 languages:results.length,
 
@@ -863,8 +1345,17 @@ pass,
 fail,
 
 percent:results.length
-?Math.round(pass/results.length*100)
+?Math.round(
+pass/results.length*100
+)
 :0,
+
+customLanguageList:true,
+
+searchEnabled:true,
+
+nativeSelectRemoved:
+!dialog.querySelector("select"),
 
 optionalDialogMode:"non-modal",
 
@@ -877,21 +1368,28 @@ results
 console.table(results);
 
 console.log(
-"SNHL Language Labels:",
+"SNHL Language Test:",
 window.SNHL_LANGUAGE_LABEL_TEST
 );
+
 }
 
 async function initialize(){
+
+if(initialized)return;
+
+initialized=true;
 
 installDesign();
 
 try{
 
 if(!window.supabase){
+
 throw new Error(
 "Supabase nicht geladen."
 );
+
 }
 
 client=window.supabase.createClient(
@@ -920,16 +1418,19 @@ let code=readLocal();
 
 if(actor){
 
-const {data,error}=await client.rpc(
+const {data,error}=
+await client.rpc(
 "snhl_get_my_language"
 );
 
 if(error)throw error;
 
 if(await getActor()!==actor){
+
 throw new Error(
 "Sitzung geändert."
 );
+
 }
 
 if(valid(data)){
@@ -943,6 +1444,7 @@ writeLocal(code);
 code="";
 
 }
+
 }
 
 changeButton.disabled=false;
@@ -962,6 +1464,7 @@ openSelection(true);
 requiredSelection=true;
 
 cancelButton.hidden=true;
+closeButton.hidden=true;
 
 dialog.classList.remove(
 "snhl-optional"
@@ -972,7 +1475,9 @@ dialog.classList.add(
 );
 
 if(!dialog.open){
+
 dialog.showModal();
+
 }
 
 setBusy(true);
@@ -987,10 +1492,15 @@ const retry=node(
 "Neu laden / Reload"
 );
 
+retry.id=
+"snhlLanguageReload";
+
 retry.type="button";
 
 retry.onclick=()=>{
+
 window.location.reload();
+
 };
 
 dialog.appendChild(retry);
@@ -999,7 +1509,9 @@ console.error(
 "SNHL language:",
 error
 );
+
 }
+
 }
 
 if(document.readyState==="loading"){
