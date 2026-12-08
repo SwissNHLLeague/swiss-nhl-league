@@ -1,4 +1,4 @@
-/* SWISS NHL LEAGUE - 20ZF.16A */
+/* SWISS NHL LEAGUE - 20ZF.16C */
 (()=>{
 "use strict";
 
@@ -52,14 +52,18 @@ is:"Isländisch"
 let client;
 let languages=[];
 let selected="";
+let activeLanguage="";
 let busy=false;
 let actor=null;
+let requiredSelection=false;
 let dialog;
 let select;
 let saveButton;
 let notice;
 let cancelButton;
 let changeButton;
+let savedScrollX=0;
+let savedScrollY=0;
 
 function languageLabel(language){
 
@@ -125,14 +129,69 @@ saveButton.disabled=
 value||!valid(selected);
 
 cancelButton.disabled=value;
+
+changeButton.disabled=value;
+}
+
+function saveScroll(){
+
+savedScrollX=window.scrollX||0;
+savedScrollY=window.scrollY||0;
+
+}
+
+function restoreScroll(){
+
+const x=savedScrollX;
+const y=savedScrollY;
+
+function restore(){
+
+const root=document.documentElement;
+
+const previous=
+root.style.scrollBehavior;
+
+root.style.scrollBehavior="auto";
+
+window.scrollTo(x,y);
+
+root.style.scrollBehavior=previous;
+
+}
+
+restore();
+
+requestAnimationFrame(()=>{
+restore();
+requestAnimationFrame(restore);
+});
+
+}
+
+function focusWithoutScroll(element){
+
+if(!element)return;
+
+try{
+element.focus({
+preventScroll:true
+});
+}catch(error){
+element.focus();
+}
+
 }
 
 function applyLanguage(code){
 
+activeLanguage=code;
+
 document.documentElement.lang=code;
 
 document.documentElement.dir=
-["ar","he","fa","ur"].includes(code)
+["ar","he","fa","ur","ps","dv","yi"]
+.includes(code)
 ?"rtl":"ltr";
 
 const language=languages.find(
@@ -153,27 +212,84 @@ detail:{language:code}
 
 function openSelection(required){
 
-selected=valid(readLocal())
-?readLocal():"";
+if(busy||dialog.open){
+return;
+}
+
+requiredSelection=Boolean(required);
+
+saveScroll();
+
+selected=valid(activeLanguage)
+?activeLanguage
+:valid(readLocal())
+?readLocal()
+:"";
 
 select.value=selected;
 
-cancelButton.hidden=required;
+cancelButton.hidden=requiredSelection;
+
+dialog.classList.toggle(
+"snhl-required",
+requiredSelection
+);
+
+dialog.classList.toggle(
+"snhl-optional",
+!requiredSelection
+);
 
 setNotice("");
 
 setBusy(false);
 
-if(!dialog.open){
+changeButton.setAttribute(
+"aria-expanded","true"
+);
+
+if(requiredSelection){
+
 dialog.showModal();
+
+}else{
+
+dialog.show();
+
+restoreScroll();
+
 }
+
+focusWithoutScroll(select);
+
+if(!requiredSelection){
+restoreScroll();
+}
+
 }
 
 function closeSelection(){
 
+const wasRequired=requiredSelection;
+
 if(dialog.open){
 dialog.close();
 }
+
+changeButton.setAttribute(
+"aria-expanded","false"
+);
+
+requiredSelection=false;
+
+if(!wasRequired){
+
+focusWithoutScroll(changeButton);
+
+restoreScroll();
+
+}
+
 }
 
 async function loadLanguages(){
@@ -291,6 +407,8 @@ writeLocal(code);
 
 applyLanguage(code);
 
+setBusy(false);
+
 closeSelection();
 
 }catch(error){
@@ -316,16 +434,19 @@ function installDesign(){
 
 const style=node("style");
 
+style.id="snhlLanguageStyle";
+
 style.textContent=`
 
 #snhlLanguageDialog{
+box-sizing:border-box;
 width:calc(100% - 32px);
 max-width:480px;
-max-height:90dvh;
+max-height:85dvh;
 overflow:auto;
 background:#10233a;
 color:#f5f9ff;
-border:1px solid #294767;
+border:1px solid #40658c;
 border-radius:16px;
 padding:24px;
 text-align:center;
@@ -333,8 +454,37 @@ box-shadow:0 15px 60px #0009;
 direction:ltr;
 }
 
-#snhlLanguageDialog::backdrop{
+#snhlLanguageDialog:not([open]){
+display:none;
+}
+
+#snhlLanguageDialog.snhl-required{
+position:fixed;
+inset:0;
+margin:auto;
+}
+
+#snhlLanguageDialog.snhl-required::backdrop{
 background:#07101d;
+}
+
+#snhlLanguageDialog.snhl-optional{
+position:fixed;
+top:50%;
+left:50%;
+right:auto;
+bottom:auto;
+margin:0;
+transform:translate(-50%,-50%);
+z-index:10000;
+width:calc(100% - 32px);
+max-width:420px;
+max-height:80dvh;
+padding:20px;
+}
+
+#snhlLanguageDialog.snhl-optional::backdrop{
+background:transparent;
 }
 
 #snhlLanguageDialog img{
@@ -342,6 +492,10 @@ width:150px;
 max-width:100%;
 height:auto;
 margin-bottom:18px;
+}
+
+#snhlLanguageDialog.snhl-optional img{
+display:none;
 }
 
 #snhlLanguageDialog h2{
@@ -418,6 +572,11 @@ overflow-wrap:anywhere;
 direction:ltr;
 unicode-bidi:isolate;
 text-align:center;
+}
+
+#snhlLanguageChange:disabled{
+opacity:.65;
+cursor:not-allowed;
 }
 
 header .actions{
@@ -519,6 +678,16 @@ changeButton.type="button";
 changeButton.disabled=true;
 changeButton.dir="ltr";
 
+changeButton.setAttribute(
+"aria-controls",
+"snhlLanguageDialog"
+);
+
+changeButton.setAttribute(
+"aria-expanded",
+"false"
+);
+
 const actions=
 document.querySelector("header .actions");
 
@@ -528,8 +697,14 @@ actions.appendChild(changeButton);
 
 }else{
 
-document.querySelector("header")
-?.appendChild(changeButton);
+const header=
+document.querySelector("header");
+
+if(header){
+header.appendChild(changeButton);
+}else{
+document.body.prepend(changeButton);
+}
 
 }
 
@@ -545,18 +720,44 @@ busy||!valid(selected);
 }
 );
 
-saveButton.onclick=saveLanguage;
+saveButton.onclick=event=>{
 
-cancelButton.onclick=()=>{
+event.preventDefault();
 
-if(!busy&&valid(readLocal())){
+saveLanguage();
+
+};
+
+cancelButton.onclick=event=>{
+
+event.preventDefault();
+
+if(!busy&&!requiredSelection){
 closeSelection();
 }
 
 };
 
-changeButton.onclick=()=>{
+changeButton.onclick=event=>{
+
+event.preventDefault();
+
+event.stopPropagation();
+
+if(busy)return;
+
+if(dialog.open){
+
+if(!requiredSelection){
+closeSelection();
+}
+
+}else{
+
 openSelection(false);
+
+}
+
 };
 
 dialog.addEventListener(
@@ -565,12 +766,58 @@ event=>{
 
 event.preventDefault();
 
-if(!busy&&!cancelButton.hidden){
+if(!busy&&!requiredSelection){
 closeSelection();
 }
 
 }
 );
+
+document.addEventListener(
+"keydown",
+event=>{
+
+if(
+event.key==="Escape"&&
+dialog.open&&
+!requiredSelection&&
+!busy
+){
+
+event.preventDefault();
+
+closeSelection();
+
+}
+
+}
+);
+
+document.addEventListener(
+"click",
+event=>{
+
+if(
+!dialog.open||
+requiredSelection||
+busy
+){
+return;
+}
+
+if(
+dialog.contains(event.target)||
+changeButton.contains(event.target)
+){
+return;
+}
+
+closeSelection();
+
+},
+true
+);
+
 }
 
 function runLanguageTest(){
@@ -607,7 +854,7 @@ const fail=results.length-pass;
 
 window.SNHL_LANGUAGE_LABEL_TEST={
 
-version:"20ZF.16A",
+version:"20ZF.16C",
 
 languages:results.length,
 
@@ -618,6 +865,10 @@ fail,
 percent:results.length
 ?Math.round(pass/results.length*100)
 :0,
+
+optionalDialogMode:"non-modal",
+
+scrollRestorationEnabled:true,
 
 results
 
@@ -708,7 +959,17 @@ openSelection(true);
 
 }catch(error){
 
+requiredSelection=true;
+
 cancelButton.hidden=true;
+
+dialog.classList.remove(
+"snhl-optional"
+);
+
+dialog.classList.add(
+"snhl-required"
+);
 
 if(!dialog.open){
 dialog.showModal();
@@ -725,6 +986,8 @@ const retry=node(
 "button",
 "Neu laden / Reload"
 );
+
+retry.type="button";
 
 retry.onclick=()=>{
 window.location.reload();
