@@ -1,558 +1,756 @@
-/* SWISS NHL LEAGUE
-   Schritt 20ZF.10C
-   Sichere Sprachauswahl
-*/
-
-(() => {
-  "use strict";
-
-  const STORAGE_KEY = "snhl_language";
-
-  const SUPABASE_URL =
-    "https://avvsnfgdmamhabcyngds.supabase.co";
-
-  const SUPABASE_KEY =
-    "sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
-
-  let client;
-  let languages = [];
-  let selected = "";
-  let busy = false;
-  let actor = null;
-  let dialog;
-  let select;
-  let saveButton;
-  let notice;
-  let cancelButton;
-  let changeButton;
-
-  function readLocal(){
-    try{
-      return localStorage.getItem(STORAGE_KEY) || "";
-    }catch(error){
-      return "";
-    }
-  }
-
-  function writeLocal(code){
-    localStorage.setItem(STORAGE_KEY,code);
-  }
-
-  function valid(code){
-    return languages.some(
-      item => item.language_code === code
-    );
-  }
-
-  function node(tag,text){
-    const element = document.createElement(tag);
-
-    if(text !== undefined){
-      element.textContent = text;
-    }
-
-    return element;
-  }
+/* SWISS NHL LEAGUE - 20ZF.16A */
+(()=>{
+"use strict";
+
+const STORAGE_KEY="snhl_language";
+
+const SUPABASE_URL=
+"https://avvsnfgdmamhabcyngds.supabase.co";
+
+const SUPABASE_KEY=
+"sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
+
+const germanNames={
+de:"Deutsch",
+en:"Englisch",
+fr:"Französisch",
+it:"Italienisch",
+rm:"Rätoromanisch",
+es:"Spanisch",
+pt:"Portugiesisch",
+fi:"Finnisch",
+sv:"Schwedisch",
+no:"Norwegisch",
+da:"Dänisch",
+cs:"Tschechisch",
+sk:"Slowakisch",
+pl:"Polnisch",
+nl:"Niederländisch",
+lv:"Lettisch",
+lt:"Litauisch",
+et:"Estnisch",
+uk:"Ukrainisch",
+ru:"Russisch",
+hu:"Ungarisch",
+sl:"Slowenisch",
+hr:"Kroatisch",
+sr:"Serbisch",
+bs:"Bosnisch",
+sq:"Albanisch",
+ro:"Rumänisch",
+bg:"Bulgarisch",
+el:"Griechisch",
+tr:"Türkisch",
+ar:"Arabisch",
+ja:"Japanisch",
+ko:"Koreanisch",
+"zh-Hans":"Chinesisch vereinfacht",
+"zh-Hant":"Chinesisch traditionell",
+is:"Isländisch"
+};
+
+let client;
+let languages=[];
+let selected="";
+let busy=false;
+let actor=null;
+let dialog;
+let select;
+let saveButton;
+let notice;
+let cancelButton;
+let changeButton;
+
+function languageLabel(language){
+
+if(!language){
+return "Sprache / Language";
+}
+
+const german=
+germanNames[language.language_code]||
+language.german_name||
+language.language_code;
+
+const native=
+language.native_name||german;
+
+if(german.toLowerCase()===native.toLowerCase()){
+return german;
+}
+
+return german+" ("+native+")";
+}
+
+function readLocal(){
+try{
+return localStorage.getItem(STORAGE_KEY)||"";
+}catch(error){
+return "";
+}
+}
+
+function writeLocal(code){
+localStorage.setItem(STORAGE_KEY,code);
+}
+
+function valid(code){
+return languages.some(
+item=>item.language_code===code
+);
+}
 
-  function setNotice(text){
-    notice.textContent = text;
-  }
+function node(tag,text){
 
-  function setBusy(value){
-    busy = value;
-    select.disabled = value;
-    saveButton.disabled = value || !valid(selected);
-    cancelButton.disabled = value;
-  }
+const element=document.createElement(tag);
 
-  function applyLanguage(code){
-    document.documentElement.lang = code;
+if(text!==undefined){
+element.textContent=text;
+}
 
-    document.documentElement.dir =
-      ["ar","he","fa","ur"].includes(code)
-        ? "rtl"
-        : "ltr";
+return element;
+}
 
-    changeButton.textContent =
-      "🌐 " + (
-        languages.find(
-          item => item.language_code === code
-        )?.native_name || "Language"
-      );
+function setNotice(text){
+notice.textContent=text;
+}
 
-    window.dispatchEvent(
-      new CustomEvent("snhl:language-changed",{
-        detail:{language:code}
-      })
-    );
-  }
+function setBusy(value){
 
-  function openSelection(required){
+busy=value;
 
-    selected = valid(readLocal())
-      ? readLocal()
-      : "";
+select.disabled=value;
 
-    select.value = selected;
+saveButton.disabled=
+value||!valid(selected);
 
-    cancelButton.hidden = required;
+cancelButton.disabled=value;
+}
 
-    setNotice("");
-    setBusy(false);
+function applyLanguage(code){
 
-    if(!dialog.open){
-      dialog.showModal();
-    }
-  }
+document.documentElement.lang=code;
 
-  function closeSelection(){
-    if(dialog.open){
-      dialog.close();
-    }
-  }
+document.documentElement.dir=
+["ar","he","fa","ur"].includes(code)
+?"rtl":"ltr";
 
-  async function loadLanguages(){
+const language=languages.find(
+item=>item.language_code===code
+);
 
-    const {data,error} = await client.rpc(
-      "snhl_list_supported_languages"
-    );
+changeButton.textContent=
+"🌎 "+languageLabel(language);
 
-    if(error)throw error;
+changeButton.dir="ltr";
 
-    if(!Array.isArray(data) || !data.length){
-      throw new Error("Keine Sprachen verfügbar.");
-    }
+window.dispatchEvent(
+new CustomEvent("snhl:language-changed",{
+detail:{language:code}
+})
+);
+}
 
-    languages = data;
+function openSelection(required){
 
-    select.replaceChildren();
+selected=valid(readLocal())
+?readLocal():"";
 
-    const placeholder = node(
-      "option",
-      "Sprache auswählen / Select language"
-    );
+select.value=selected;
 
-    placeholder.value = "";
-    placeholder.disabled = true;
-    placeholder.selected = true;
+cancelButton.hidden=required;
 
-    select.appendChild(placeholder);
+setNotice("");
 
-    for(const language of languages){
+setBusy(false);
 
-      const option = node(
-        "option",
-        language.native_name
-      );
+if(!dialog.open){
+dialog.showModal();
+}
+}
 
-      option.value = language.language_code;
+function closeSelection(){
 
-      select.appendChild(option);
-    }
-  }
+if(dialog.open){
+dialog.close();
+}
+}
 
-  async function getActor(){
+async function loadLanguages(){
 
-    const {data,error} =
-      await client.auth.getSession();
+const {data,error}=await client.rpc(
+"snhl_list_supported_languages"
+);
 
-    if(error)throw error;
+if(error)throw error;
 
-    if(!data.session){
-      return null;
-    }
+if(!Array.isArray(data)||!data.length){
+throw new Error(
+"Keine Sprachen verfügbar."
+);
+}
 
-    const result = await client.auth.getUser();
+languages=data;
 
-    if(result.error){
-      throw result.error;
-    }
+select.replaceChildren();
 
-    return result.data.user?.id || null;
-  }
+const placeholder=node(
+"option",
+"Sprache auswählen / Select language"
+);
 
-  async function saveLanguage(){
+placeholder.value="";
+placeholder.disabled=true;
+placeholder.selected=true;
 
-    if(busy || !valid(selected)){
-      return;
-    }
+select.appendChild(placeholder);
 
-    const code = selected;
+for(const language of languages){
 
-    setBusy(true);
-    setNotice("Bitte warten / Please wait ...");
+const option=node(
+"option",
+languageLabel(language)
+);
 
-    try{
+option.value=language.language_code;
+option.dir="ltr";
 
-      const currentActor = await getActor();
+select.appendChild(option);
+}
+}
 
-      if(currentActor !== actor){
-        throw new Error(
-          "Sitzung geändert. Bitte Seite neu laden."
-        );
-      }
+async function getActor(){
 
-      if(currentActor){
+const {data,error}=
+await client.auth.getSession();
 
-        const {data,error} = await client.rpc(
-          "snhl_set_my_language",
-          {
-            p_language_code:code
-          }
-        );
+if(error)throw error;
 
-        if(error)throw error;
+if(!data.session){
+return null;
+}
 
-        if(data !== code){
-          throw new Error(
-            "Sprache konnte nicht gespeichert werden."
-          );
-        }
+const result=await client.auth.getUser();
 
-        if(await getActor() !== currentActor){
-          throw new Error(
-            "Sitzung geändert. Bitte Seite neu laden."
-          );
-        }
-      }
-
-      writeLocal(code);
-      applyLanguage(code);
-      closeSelection();
-
-    }catch(error){
-
-      setNotice(
-        "Speichern fehlgeschlagen / Save failed. " +
-        "Bitte erneut versuchen."
-      );
-
-      console.error("SNHL language:",error);
-
-    }finally{
-
-      setBusy(false);
-
-    }
-  }
-
-  function installDesign(){
-
-    const style = node("style");
-
-    style.textContent = `
-      #snhlLanguageDialog{
-        width:calc(100% - 32px);
-        max-width:480px;
-        max-height:90dvh;
-        overflow:auto;
-        background:#10233a;
-        color:#f5f9ff;
-        border:1px solid #294767;
-        border-radius:16px;
-        padding:24px;
-        text-align:center;
-        box-shadow:0 15px 60px #0009;
-      }
-
-      #snhlLanguageDialog::backdrop{
-        background:#07101d;
-      }
-
-      #snhlLanguageDialog img{
-        width:150px;
-        max-width:100%;
-        height:auto;
-        margin-bottom:18px;
-      }
-
-      #snhlLanguageDialog h2{
-        margin:10px 0;
-        font-size:23px;
-      }
-
-      #snhlLanguageDialog p{
-        color:#a2b8d1;
-        line-height:1.6;
-      }
-
-      #snhlLanguageDialog select{
-        width:100%;
-        padding:15px;
-        margin:15px 0;
-        background:#071321;
-        color:white;
-        border:1px solid #47719b;
-        border-radius:8px;
-        font-size:16px;
-      }
-
-      #snhlLanguageDialog button{
-        width:100%;
-        padding:14px;
-        margin-top:10px;
-        border-radius:8px;
-        border:0;
-        background:#086fe0;
-        color:white;
-        font-weight:bold;
-        font-size:16px;
-      }
-
-      #snhlLanguageDialog button:disabled{
-        opacity:.45;
-        cursor:not-allowed;
-      }
-
-      #snhlLanguageDialog button[hidden]{
-        display:none;
-      }
-
-      #snhlLanguageCancel{
-        background:#193552!important;
-      }
-
-      #snhlLanguageNotice{
-        margin-top:15px;
-        color:#ffb7b7;
-        overflow-wrap:anywhere;
-      }
-
-      #snhlLanguageChange{
-        background:#142b47;
-        border:1px solid #40658c;
-        border-radius:7px;
-        color:white;
-        padding:11px 15px;
-        font-weight:bold;
-        cursor:pointer;
-      }
-
-      header .actions{
-        flex-wrap:wrap;
-      }
-    `;
+if(result.error){
+throw result.error;
+}
 
-    document.head.appendChild(style);
+return result.data.user?.id||null;
+}
 
-    dialog = node("dialog");
-    dialog.id = "snhlLanguageDialog";
-    dialog.dir = "ltr";
+async function saveLanguage(){
 
-    dialog.setAttribute(
-      "aria-labelledby",
-      "snhlLanguageTitle"
-    );
+if(busy||!valid(selected)){
+return;
+}
 
-    const logo = node("img");
+const code=selected;
 
-    logo.src = "Photoroom_20261020_001711.png";
-    logo.alt = "Swiss NHL League";
+setBusy(true);
 
-    const heading = node(
-      "h2",
-      "Sprache auswählen"
-    );
+setNotice(
+"Bitte warten / Please wait ..."
+);
 
-    heading.id = "snhlLanguageTitle";
+try{
 
-    const subtitle = node(
-      "p",
-      "Select your language"
-    );
+const currentActor=await getActor();
 
-    select = node("select");
+if(currentActor!==actor){
+throw new Error(
+"Sitzung geändert. Bitte Seite neu laden."
+);
+}
 
-    select.setAttribute(
-      "aria-label",
-      "Sprache / Language"
-    );
+if(currentActor){
 
-    saveButton = node(
-      "button",
-      "Weiter / Continue"
-    );
+const {data,error}=await client.rpc(
+"snhl_set_my_language",
+{
+p_language_code:code
+}
+);
 
-    saveButton.type = "button";
-    saveButton.disabled = true;
+if(error)throw error;
 
-    cancelButton = node(
-      "button",
-      "Abbrechen / Cancel"
-    );
+if(data!==code){
+throw new Error(
+"Sprache konnte nicht gespeichert werden."
+);
+}
 
-    cancelButton.id = "snhlLanguageCancel";
-    cancelButton.type = "button";
+if(await getActor()!==currentActor){
+throw new Error(
+"Sitzung geändert. Bitte Seite neu laden."
+);
+}
+}
 
-    notice = node("div");
-    notice.id = "snhlLanguageNotice";
+writeLocal(code);
 
-    notice.setAttribute("role","status");
-    notice.setAttribute("aria-live","polite");
+applyLanguage(code);
 
-    dialog.append(
-      logo,
-      heading,
-      subtitle,
-      select,
-      saveButton,
-      cancelButton,
-      notice
-    );
+closeSelection();
 
-    document.body.appendChild(dialog);
+}catch(error){
 
-    changeButton = node(
-      "button",
-      "🌐 Sprache / Language"
-    );
+setNotice(
+"Speichern fehlgeschlagen / Save failed. "+
+"Bitte erneut versuchen."
+);
 
-    changeButton.id = "snhlLanguageChange";
-    changeButton.type = "button";
-    changeButton.disabled = true;
+console.error(
+"SNHL language:",
+error
+);
 
-    const actions =
-      document.querySelector("header .actions");
+}finally{
 
-    if(actions){
-      actions.appendChild(changeButton);
-    }else{
-      document.querySelector("header")
-        ?.appendChild(changeButton);
-    }
+setBusy(false);
 
-    select.addEventListener("change",()=>{
+}
+}
 
-      selected = select.value;
+function installDesign(){
 
-      saveButton.disabled =
-        busy || !valid(selected);
+const style=node("style");
 
-    });
+style.textContent=`
 
-    saveButton.onclick = saveLanguage;
+#snhlLanguageDialog{
+width:calc(100% - 32px);
+max-width:480px;
+max-height:90dvh;
+overflow:auto;
+background:#10233a;
+color:#f5f9ff;
+border:1px solid #294767;
+border-radius:16px;
+padding:24px;
+text-align:center;
+box-shadow:0 15px 60px #0009;
+direction:ltr;
+}
 
-    cancelButton.onclick = ()=>{
+#snhlLanguageDialog::backdrop{
+background:#07101d;
+}
 
-      if(!busy && valid(readLocal())){
-        closeSelection();
-      }
+#snhlLanguageDialog img{
+width:150px;
+max-width:100%;
+height:auto;
+margin-bottom:18px;
+}
 
-    };
+#snhlLanguageDialog h2{
+margin:10px 0;
+font-size:23px;
+}
 
-    changeButton.onclick = ()=>{
-      openSelection(false);
-    };
+#snhlLanguageDialog p{
+color:#a2b8d1;
+line-height:1.6;
+}
 
-    dialog.addEventListener("cancel",event=>{
+#snhlLanguageDialog select{
+width:100%;
+max-width:100%;
+padding:15px;
+margin:15px 0;
+background:#071321;
+color:white;
+border:1px solid #47719b;
+border-radius:8px;
+font-size:16px;
+direction:ltr;
+text-align:left;
+}
 
-      event.preventDefault();
+#snhlLanguageDialog option{
+direction:ltr;
+text-align:left;
+}
 
-      if(!busy && !cancelButton.hidden){
-        closeSelection();
-      }
+#snhlLanguageDialog button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border-radius:8px;
+border:0;
+background:#086fe0;
+color:white;
+font-weight:bold;
+font-size:16px;
+}
 
-    });
-  }
+#snhlLanguageDialog button:disabled{
+opacity:.45;
+cursor:not-allowed;
+}
 
-  async function initialize(){
+#snhlLanguageDialog button[hidden]{
+display:none;
+}
 
-    installDesign();
+#snhlLanguageCancel{
+background:#193552!important;
+}
 
-    try{
+#snhlLanguageNotice{
+margin-top:15px;
+color:#ffb7b7;
+overflow-wrap:anywhere;
+}
 
-      if(!window.supabase){
-        throw new Error("Supabase nicht geladen.");
-      }
+#snhlLanguageChange{
+background:#142b47;
+border:1px solid #40658c;
+border-radius:7px;
+color:white;
+padding:11px 15px;
+font-weight:bold;
+cursor:pointer;
+max-width:100%;
+white-space:normal;
+overflow-wrap:anywhere;
+direction:ltr;
+unicode-bidi:isolate;
+text-align:center;
+}
 
-      client = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-        {
-          auth:{
-            persistSession:true,
-            autoRefreshToken:true,
-            detectSessionInUrl:false
-          }
-        }
-      );
+header .actions{
+flex-wrap:wrap;
+max-width:100%;
+}
 
-      await loadLanguages();
+`;
 
-      actor = await getActor();
+document.head.appendChild(style);
 
-      let code = readLocal();
+dialog=node("dialog");
 
-      if(actor){
+dialog.id="snhlLanguageDialog";
+dialog.dir="ltr";
 
-        const {data,error} = await client.rpc(
-          "snhl_get_my_language"
-        );
+dialog.setAttribute(
+"aria-labelledby",
+"snhlLanguageTitle"
+);
 
-        if(error)throw error;
+const logo=node("img");
 
-        if(await getActor() !== actor){
-          throw new Error("Sitzung geändert.");
-        }
+logo.src=
+"Photoroom_20261020_001711.png";
 
-        if(valid(data)){
-          code = data;
-          writeLocal(code);
-        }else{
-          code = "";
-        }
-      }
+logo.alt="Swiss NHL League";
 
-      changeButton.disabled = false;
+const heading=node(
+"h2",
+"Sprache auswählen"
+);
 
-      if(valid(code)){
-        applyLanguage(code);
-      }else{
-        openSelection(true);
-      }
+heading.id="snhlLanguageTitle";
 
-    }catch(error){
+const subtitle=node(
+"p",
+"Select your language"
+);
 
-      cancelButton.hidden = true;
+select=node("select");
 
-      if(!dialog.open){
-        dialog.showModal();
-      }
+select.dir="ltr";
 
-      setBusy(true);
+select.setAttribute(
+"aria-label",
+"Sprache / Language"
+);
 
-      setNotice(
-        "Sprachauswahl konnte nicht geladen werden. " +
-        "Please reload the page."
-      );
+saveButton=node(
+"button",
+"Weiter / Continue"
+);
 
-      const retry = node(
-        "button",
-        "Neu laden / Reload"
-      );
+saveButton.type="button";
+saveButton.disabled=true;
 
-      retry.onclick = ()=>{
-        window.location.reload();
-      };
+cancelButton=node(
+"button",
+"Abbrechen / Cancel"
+);
 
-      dialog.appendChild(retry);
+cancelButton.id="snhlLanguageCancel";
+cancelButton.type="button";
 
-      console.error("SNHL language:",error);
-    }
-  }
+notice=node("div");
 
-  if(document.readyState === "loading"){
+notice.id="snhlLanguageNotice";
 
-    document.addEventListener(
-      "DOMContentLoaded",
-      initialize,
-      {once:true}
-    );
+notice.setAttribute(
+"role",
+"status"
+);
 
-  }else{
+notice.setAttribute(
+"aria-live",
+"polite"
+);
 
-    initialize();
+dialog.append(
+logo,
+heading,
+subtitle,
+select,
+saveButton,
+cancelButton,
+notice
+);
 
-  }
+document.body.appendChild(dialog);
+
+changeButton=node(
+"button",
+"🌎 Sprache / Language"
+);
+
+changeButton.id="snhlLanguageChange";
+changeButton.type="button";
+changeButton.disabled=true;
+changeButton.dir="ltr";
+
+const actions=
+document.querySelector("header .actions");
+
+if(actions){
+
+actions.appendChild(changeButton);
+
+}else{
+
+document.querySelector("header")
+?.appendChild(changeButton);
+
+}
+
+select.addEventListener(
+"change",
+()=>{
+
+selected=select.value;
+
+saveButton.disabled=
+busy||!valid(selected);
+
+}
+);
+
+saveButton.onclick=saveLanguage;
+
+cancelButton.onclick=()=>{
+
+if(!busy&&valid(readLocal())){
+closeSelection();
+}
+
+};
+
+changeButton.onclick=()=>{
+openSelection(false);
+};
+
+dialog.addEventListener(
+"cancel",
+event=>{
+
+event.preventDefault();
+
+if(!busy&&!cancelButton.hidden){
+closeSelection();
+}
+
+}
+);
+}
+
+function runLanguageTest(){
+
+const results=languages.map(language=>{
+
+const code=language.language_code;
+
+const label=languageLabel(language);
+
+const passed=
+typeof label==="string"&&
+label.length>0&&
+Boolean(
+germanNames[code]||
+language.german_name
+)&&
+!label.includes("🌎")&&
+!label.includes("🌐");
+
+return {
+language:code,
+label,
+result:passed?"PASS":"FAIL"
+};
+
+});
+
+const pass=results.filter(
+item=>item.result==="PASS"
+).length;
+
+const fail=results.length-pass;
+
+window.SNHL_LANGUAGE_LABEL_TEST={
+
+version:"20ZF.16A",
+
+languages:results.length,
+
+pass,
+
+fail,
+
+percent:results.length
+?Math.round(pass/results.length*100)
+:0,
+
+results
+
+};
+
+console.table(results);
+
+console.log(
+"SNHL Language Labels:",
+window.SNHL_LANGUAGE_LABEL_TEST
+);
+}
+
+async function initialize(){
+
+installDesign();
+
+try{
+
+if(!window.supabase){
+throw new Error(
+"Supabase nicht geladen."
+);
+}
+
+client=window.supabase.createClient(
+
+SUPABASE_URL,
+
+SUPABASE_KEY,
+
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:false
+}
+}
+
+);
+
+await loadLanguages();
+
+runLanguageTest();
+
+actor=await getActor();
+
+let code=readLocal();
+
+if(actor){
+
+const {data,error}=await client.rpc(
+"snhl_get_my_language"
+);
+
+if(error)throw error;
+
+if(await getActor()!==actor){
+throw new Error(
+"Sitzung geändert."
+);
+}
+
+if(valid(data)){
+
+code=data;
+
+writeLocal(code);
+
+}else{
+
+code="";
+
+}
+}
+
+changeButton.disabled=false;
+
+if(valid(code)){
+
+applyLanguage(code);
+
+}else{
+
+openSelection(true);
+
+}
+
+}catch(error){
+
+cancelButton.hidden=true;
+
+if(!dialog.open){
+dialog.showModal();
+}
+
+setBusy(true);
+
+setNotice(
+"Sprachauswahl konnte nicht geladen werden. "+
+"Please reload the page."
+);
+
+const retry=node(
+"button",
+"Neu laden / Reload"
+);
+
+retry.onclick=()=>{
+window.location.reload();
+};
+
+dialog.appendChild(retry);
+
+console.error(
+"SNHL language:",
+error
+);
+}
+}
+
+if(document.readyState==="loading"){
+
+document.addEventListener(
+"DOMContentLoaded",
+initialize,
+{once:true}
+);
+
+}else{
+
+initialize();
+
+}
 
 })();
