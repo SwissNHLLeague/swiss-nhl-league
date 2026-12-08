@@ -1,12 +1,13 @@
 /* SWISS NHL LEAGUE
-   Schritt 20ZF.11A
-   Website-Uebersetzung Deutsch / Englisch
+   Schritt 20ZF.12B
+   Mehrsprachiges Uebersetzungssystem
 */
 
 (() => {
   "use strict";
 
   const dictionary = {
+
     "Login": "Login",
     "Registrieren": "Register",
     "Home": "Home",
@@ -22,7 +23,8 @@
     "Die E-Sport-Liga für NHL 27. Spiele in 1vs1, 3vs3 und 6vs6. Verfolge Ergebnisse, Clubs, Spielpläne und offizielle Twitch-Übertragungen.":
     "The esports league for NHL 27. Play in 1vs1, 3vs3 and 6vs6. Follow results, clubs, schedules and official Twitch broadcasts.",
 
-    "Ligen entdecken": "Explore leagues",
+    "Ligen entdecken":
+    "Explore leagues",
 
     "Spielstände werden geladen":
     "Loading scores",
@@ -91,7 +93,8 @@
     "Land nicht angegeben":
     "Country not specified",
 
-    "Clublogo": "Club logo",
+    "Clublogo":
+    "Club logo",
 
     "Unbenannter Club":
     "Unnamed club",
@@ -134,32 +137,125 @@
 
     "Heim": "Home",
     "Gast": "Away",
-    "GEPLANT": "SCHEDULED"
+    "GEPLANT": "SCHEDULED",
+
+    "{count} aktive Spieler":
+    "{count} active players"
+
   };
 
+  const supportedLanguages = new Set([
+
+    "de",
+    "en",
+    "fr",
+    "it",
+    "rm",
+    "es",
+    "pt",
+    "fi",
+    "sv",
+    "no",
+    "da",
+    "cs",
+    "sk",
+    "pl",
+    "nl",
+    "lv",
+    "lt",
+    "et",
+    "uk",
+    "ru",
+    "hu",
+    "sl",
+    "hr",
+    "sr",
+    "bs",
+    "sq",
+    "ro",
+    "bg",
+    "el",
+    "tr",
+    "ar",
+    "ja",
+    "ko",
+    "zh-Hans",
+    "zh-Hant",
+    "is"
+
+  ]);
+
+  window.SNHL_TRANSLATIONS =
+    window.SNHL_TRANSLATIONS ||
+    Object.create(null);
+
   const originals = new WeakMap();
-  const attributeOriginals = new WeakMap();
+
+  const attributeOriginals =
+    new WeakMap();
 
   let currentLanguage = "de";
   let observer;
   let scheduled = false;
 
   function normalize(text){
-    return text.replace(/\s+/g," ").trim();
+
+    return String(text)
+      .replace(/\s+/g," ")
+      .trim();
+
+  }
+
+  function getDictionary(){
+
+    if(currentLanguage === "de"){
+      return null;
+    }
+
+    if(currentLanguage === "en"){
+      return dictionary;
+    }
+
+    const translations =
+      window.SNHL_TRANSLATIONS[
+        currentLanguage
+      ];
+
+    if(
+      translations &&
+      typeof translations === "object"
+    ){
+      return translations;
+    }
+
+    return null;
+
   }
 
   function translate(text){
 
-    if(currentLanguage !== "en"){
+    if(typeof text !== "string"){
+      return text;
+    }
+
+    const activeDictionary =
+      getDictionary();
+
+    if(!activeDictionary){
       return text;
     }
 
     const key = normalize(text);
 
-    if(Object.prototype.hasOwnProperty.call(
-      dictionary,key
-    )){
-      return dictionary[key];
+    if(
+      Object.prototype.hasOwnProperty.call(
+        activeDictionary,key
+      ) &&
+      typeof activeDictionary[key] === "string"
+    ){
+
+      return activeDictionary[key];
+
     }
 
     const players = key.match(
@@ -167,25 +263,54 @@
     );
 
     if(players){
-      return players[1] + " active players";
+
+      const template =
+        activeDictionary[
+          "{count} aktive Spieler"
+        ];
+
+      if(typeof template === "string"){
+
+        return template.replace(
+          "{count}",
+          players[1]
+        );
+
+      }
+
     }
 
     return text;
+
   }
 
   function excluded(element){
 
     return !element || Boolean(
+
       element.closest(
-        "script,style,textarea,input," +
+
+        "script," +
+        "style," +
+        "textarea," +
+        "input," +
         "[contenteditable]," +
+        "[data-no-translate]," +
+        "[translate='no']," +
         "#snhlLanguageDialog," +
         "#snhlLanguageChange"
+
       )
+
     );
+
   }
 
   function translatePage(){
+
+    if(!document.body){
+      return;
+    }
 
     if(observer){
       observer.disconnect();
@@ -193,16 +318,23 @@
 
     try{
 
-      const walker = document.createTreeWalker(
-        document.body,
-        NodeFilter.SHOW_TEXT
-      );
+      const walker =
+        document.createTreeWalker(
+
+          document.body,
+          NodeFilter.SHOW_TEXT
+
+        );
 
       let textNode;
 
-      while(textNode = walker.nextNode()){
+      while(
+        textNode = walker.nextNode()
+      ){
 
-        if(excluded(textNode.parentElement)){
+        if(
+          excluded(textNode.parentElement)
+        ){
           continue;
         }
 
@@ -210,109 +342,289 @@
           continue;
         }
 
-        const previous = originals.get(textNode);
+        const previous =
+          originals.get(textNode);
 
         const original =
+
           previous &&
-          textNode.nodeValue === previous.rendered
+          textNode.nodeValue ===
+            previous.rendered
+
             ? previous.original
             : textNode.nodeValue;
 
-        const rendered = translate(original);
+        const rendered =
+          translate(original);
 
         originals.set(textNode,{
+
           original,
           rendered
+
         });
 
-        if(textNode.nodeValue !== rendered){
+        if(
+          textNode.nodeValue !== rendered
+        ){
+
           textNode.nodeValue = rendered;
+
         }
+
       }
 
       document.querySelectorAll(
+
         "[aria-label],[alt],[title]"
+
       ).forEach(element=>{
 
         if(excluded(element)){
           return;
         }
 
-        let saved = attributeOriginals.get(element);
+        let saved =
+          attributeOriginals.get(element);
 
         if(!saved){
-          saved = {};
-          attributeOriginals.set(element,saved);
+
+          saved = Object.create(null);
+
+          attributeOriginals.set(
+            element,saved
+          );
+
         }
 
         for(const attribute of [
-          "aria-label","alt","title"
+
+          "aria-label",
+          "alt",
+          "title"
+
         ]){
 
-          if(!element.hasAttribute(attribute)){
+          if(
+            !element.hasAttribute(attribute)
+          ){
             continue;
           }
 
-          const value = element.getAttribute(
-            attribute
-          );
+          const value =
+            element.getAttribute(attribute);
 
-          const previous = saved[attribute];
+          const previous =
+            saved[attribute];
 
           const original =
-            previous && value === previous.rendered
+
+            previous &&
+            value === previous.rendered
+
               ? previous.original
               : value;
 
-          const rendered = translate(original);
+          const rendered =
+            translate(original);
 
           saved[attribute] = {
+
             original,
             rendered
+
           };
 
           if(value !== rendered){
+
             element.setAttribute(
-              attribute,rendered
+              attribute,
+              rendered
             );
+
           }
+
         }
+
       });
 
     }finally{
 
       if(observer){
+
         observer.observe(document.body,{
+
           childList:true,
           subtree:true,
           characterData:true
+
         });
+
       }
+
     }
+
   }
 
   function scheduleTranslation(){
 
-    if(scheduled)return;
+    if(scheduled){
+      return;
+    }
 
     scheduled = true;
 
     queueMicrotask(()=>{
 
       scheduled = false;
+
       translatePage();
 
     });
+
   }
 
   function setLanguage(code){
 
-    currentLanguage = code === "en"
-      ? "en"
-      : "de";
+    currentLanguage =
+
+      typeof code === "string" &&
+      supportedLanguages.has(code)
+
+        ? code
+        : "de";
 
     translatePage();
+
   }
+
+  function registerLanguage(
+    code,
+    translations
+  ){
+
+    if(
+      !supportedLanguages.has(code) ||
+      code === "de" ||
+      code === "en"
+    ){
+
+      return false;
+
+    }
+
+    if(
+      !translations ||
+      typeof translations !== "object" ||
+      Array.isArray(translations)
+    ){
+
+      return false;
+
+    }
+
+    const safeDictionary =
+      Object.create(null);
+
+    for(const [key,value] of
+      Object.entries(translations)
+    ){
+
+      if(
+        typeof value === "string" &&
+        key.trim() &&
+        value.trim()
+      ){
+
+        safeDictionary[
+          normalize(key)
+        ] = value;
+
+      }
+
+    }
+
+    if(
+      Object.keys(safeDictionary).length === 0
+    ){
+
+      return false;
+
+    }
+
+    window.SNHL_TRANSLATIONS[code] =
+      safeDictionary;
+
+    if(currentLanguage === code){
+
+      scheduleTranslation();
+
+    }
+
+    return true;
+
+  }
+
+  function getStatus(){
+
+    const activeDictionary =
+      getDictionary();
+
+    return {
+
+      selectedLanguage:
+        currentLanguage,
+
+      supportedLanguages:
+        supportedLanguages.size,
+
+      installedLanguages:[
+
+        "de",
+        "en",
+
+        ...Object.keys(
+          window.SNHL_TRANSLATIONS
+        ).filter(code=>
+
+          supportedLanguages.has(code) &&
+          code !== "de" &&
+          code !== "en"
+
+        )
+
+      ],
+
+      activeTranslations:
+
+        activeDictionary
+
+          ? Object.keys(
+              activeDictionary
+            ).length
+
+          : 0,
+
+      dictionaryAvailable:
+
+        currentLanguage === "de" ||
+        Boolean(activeDictionary)
+
+    };
+
+  }
+
+  window.SNHL_I18N = Object.freeze({
+
+    registerLanguage,
+
+    getStatus,
+
+    translate,
+
+    refresh:scheduleTranslation
+
+  });
 
   function initialize(){
 
@@ -321,27 +633,51 @@
     );
 
     window.addEventListener(
+
       "snhl:language-changed",
+
       event=>{
 
         setLanguage(
-          event.detail?.language || "de"
+
+          event.detail?.language ||
+          "de"
+
         );
 
       }
+
+    );
+
+    window.addEventListener(
+
+      "snhl:translations-updated",
+
+      scheduleTranslation
+
     );
 
     setLanguage(
-      document.documentElement.lang || "de"
+
+      document.documentElement.lang ||
+      "de"
+
     );
+
   }
 
-  if(document.readyState === "loading"){
+  if(
+    document.readyState === "loading"
+  ){
 
     document.addEventListener(
+
       "DOMContentLoaded",
+
       initialize,
+
       {once:true}
+
     );
 
   }else{
