@@ -1,483 +1,994 @@
-
 <!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Login | Swiss NHL League</title>
+
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;background:#07101d;color:white;
-  font-family:Arial,sans-serif
+margin:0;
+background:#07101d;
+color:white;
+font-family:Arial,sans-serif
 }
 header{
-  padding:24px;text-align:center;
-  background:#11243e;border-bottom:2px solid #087cff
+padding:24px;
+text-align:center;
+background:#11243e;
+border-bottom:2px solid #087cff
 }
 h1{margin:0;font-size:27px}
 h1 span{color:#1683ff}
 header p{
-  font-size:12px;letter-spacing:3px;color:#b6c8dd
+font-size:12px;
+letter-spacing:3px;
+color:#b6c8dd
 }
-main{max-width:460px;margin:45px auto;padding:20px}
+header .actions{
+display:flex;
+justify-content:center;
+margin-top:18px
+}
+main{
+max-width:460px;
+margin:45px auto;
+padding:20px
+}
 .panel{
-  background:#101d30;border:1px solid #294c72;
-  border-radius:14px;padding:25px
+background:#101d30;
+border:1px solid #294c72;
+border-radius:14px;
+padding:25px
 }
 h2{text-align:center;margin-top:0}
-.tabs{display:flex;gap:10px;margin-bottom:25px}
+.tabs{
+display:flex;
+gap:10px;
+margin-bottom:25px
+}
 button{cursor:pointer;font:inherit}
 .tab{
-  flex:1;padding:12px;background:#192b43;
-  color:white;border:1px solid #34516e;border-radius:7px
+flex:1;
+min-width:0;
+padding:12px;
+background:#192b43;
+color:white;
+border:1px solid #34516e;
+border-radius:7px;
+overflow-wrap:anywhere
 }
 .tab.active,.submit{
-  background:#087cff;color:white;border:0
+background:#087cff;
+color:white;
+border:0
 }
-label{display:block;margin:16px 0 7px}
+label{
+display:block;
+margin:16px 0 7px
+}
 input,select{
-  width:100%;padding:13px;border-radius:7px;
-  border:1px solid #46617d;background:#071321;
-  color:white;font-size:16px
+width:100%;
+padding:13px;
+border-radius:7px;
+border:1px solid #46617d;
+background:#071321;
+color:white;
+font-size:16px
 }
 .submit{
-  width:100%;padding:14px;border-radius:7px;
-  margin-top:22px;font-weight:bold
+width:100%;
+padding:14px;
+border-radius:7px;
+margin-top:22px;
+font-weight:bold
 }
-.submit:disabled{opacity:.6}
+button:disabled{
+opacity:.6;
+cursor:not-allowed
+}
 #message{
-  margin-top:20px;line-height:1.5;
-  text-align:center;overflow-wrap:anywhere
+margin-top:20px;
+line-height:1.5;
+text-align:center;
+overflow-wrap:anywhere
 }
-#sessionArea{display:none;text-align:center}
-#sessionEmail{overflow-wrap:anywhere;color:#b6c8dd}
+#sessionArea{
+display:none;
+text-align:center
+}
+#sessionEmail{
+overflow-wrap:anywhere;
+color:#b6c8dd;
+direction:ltr
+}
 #logoutBtn{
-  background:#192b43;color:white;
-  border:1px solid #46617d;border-radius:7px;
-  padding:13px;width:100%;margin-top:15px
+background:#192b43;
+color:white;
+border:1px solid #46617d;
+border-radius:7px;
+padding:13px;
+width:100%;
+margin-top:15px
 }
-.hint{color:#b6c8dd;font-size:13px;line-height:1.5}
+.hint{
+color:#b6c8dd;
+font-size:13px;
+line-height:1.5
+}
 a{color:#65adff}
 footer{
-  text-align:center;padding:20px;
-  font-size:12px;color:#8ba3bc
+text-align:center;
+padding:20px;
+font-size:12px;
+color:#8ba3bc
 }
+#email,#password,#gamerId,#jerseyNumber{
+direction:ltr
+}
+#languageNotice{
+color:#b6c8dd;
+font-size:13px;
+line-height:1.5;
+text-align:center;
+margin-bottom:16px
+}
+#languageNotice:empty{display:none}
 </style>
 </head>
+
 <body>
 
 <header>
-<h1>SWISS <span>NHL</span> LEAGUE</h1>
-<p>NHL 27 | PLAYSTATION 5 & XBOX</p>
+<h1 data-no-translate>
+SWISS <span>NHL</span> LEAGUE
+</h1>
+<p data-no-translate>
+NHL 27 | PLAYSTATION 5 &amp; XBOX
+</p>
+<div class="actions"></div>
 </header>
 
 <main>
-<div class="panel">
-<h2 id="heading">Login</h2>
+<div class="panel" data-no-translate>
+
+<h2 id="heading" data-text="Login">Login</h2>
+
+<div id="languageNotice" role="status"></div>
 
 <div id="sessionArea">
-  <p>Du bist angemeldet als:</p>
-  <p id="sessionEmail"></p>
-  <button id="logoutBtn" type="button">
-    Abmelden
-  </button>
+
+<p data-text="Du bist angemeldet als:">
+Du bist angemeldet als:
+</p>
+
+<p id="sessionEmail"></p>
+
+<button id="logoutBtn" type="button"
+data-text="Abmelden">
+Abmelden
+</button>
+
 </div>
 
 <div id="authArea">
+
 <div class="tabs">
-  <button class="tab active" id="loginTab"
-    type="button">Login</button>
-  <button class="tab" id="registerTab"
-    type="button">Registrieren</button>
+
+<button class="tab active"
+id="loginTab"
+type="button"
+data-text="Login">
+Login
+</button>
+
+<button class="tab"
+id="registerTab"
+type="button"
+data-text="Registrieren">
+Registrieren
+</button>
+
 </div>
 
 <form id="authForm">
 
 <div id="nameFields" style="display:none">
-  <label for="firstName">Vorname *</label>
-  <input id="firstName" type="text"
-    maxlength="100" autocomplete="given-name">
 
-  <label for="lastName">Nachname *</label>
-  <input id="lastName" type="text"
-    maxlength="100" autocomplete="family-name">
+<label for="firstName" data-text="Vorname *">
+Vorname *
+</label>
+
+<input id="firstName"
+type="text"
+maxlength="100"
+autocomplete="given-name">
+
+<label for="lastName" data-text="Nachname *">
+Nachname *
+</label>
+
+<input id="lastName"
+type="text"
+maxlength="100"
+autocomplete="family-name">
+
 </div>
 
-<label for="email">E-Mail-Adresse *</label>
-<input id="email" type="email"
-  autocomplete="email" required>
+<label for="email" data-text="E-Mail-Adresse *">
+E-Mail-Adresse *
+</label>
 
-<label for="password">Passwort *</label>
-<input id="password" type="password"
-  minlength="12" autocomplete="current-password"
-  required>
+<input id="email"
+type="email"
+autocomplete="email"
+required>
+
+<label for="password" data-text="Passwort *">
+Passwort *
+</label>
+
+<input id="password"
+type="password"
+minlength="12"
+autocomplete="current-password"
+required>
 
 <div id="playerFields" style="display:none">
 
-  <label for="jerseyNumber">Trikotnummer *</label>
-  <input id="jerseyNumber" type="number"
-    min="1" max="99" step="1"
-    placeholder="1 bis 99">
+<label for="jerseyNumber" data-text="Trikotnummer *">
+Trikotnummer *
+</label>
 
-  <label for="position">Spielerposition *</label>
-  <select id="position">
-    <option value="">Position auswählen</option>
-    <option value="Torhüter">Torhüter</option>
-    <option value="Verteidiger">Verteidiger</option>
-    <option value="Stürmer">Stürmer</option>
-  </select>
+<input id="jerseyNumber"
+type="number"
+min="1"
+max="99"
+step="1"
+placeholder="1 bis 99"
+data-placeholder="1 bis 99">
 
-  <label for="platform">Gaming-Plattform *</label>
-  <select id="platform">
-    <option value="PS5">PlayStation 5</option>
-    <option value="Xbox">Xbox Series X/S</option>
-  </select>
+<label for="position" data-text="Spielerposition *">
+Spielerposition *
+</label>
 
-  <label for="gamerId" id="gamerLabel">
-    PSN-Online-ID *
-  </label>
-  <input id="gamerId" type="text"
-    maxlength="100" placeholder="Deine PSN-ID">
+<select id="position">
 
-  <p class="hint">
-    Die Spielerkennung deiner gewählten Plattform
-    ist Pflicht. Die andere Plattform musst du
-    nicht angeben.
-  </p>
+<option value="" data-text="Position auswählen">
+Position auswählen
+</option>
+
+<option value="Torhüter" data-text="Torhüter">
+Torhüter
+</option>
+
+<option value="Verteidiger" data-text="Verteidiger">
+Verteidiger
+</option>
+
+<option value="Stürmer" data-text="Stürmer">
+Stürmer
+</option>
+
+</select>
+
+<label for="platform" data-text="Gaming-Plattform *">
+Gaming-Plattform *
+</label>
+
+<select id="platform">
+<option value="PS5">PlayStation 5</option>
+<option value="Xbox">Xbox Series X/S</option>
+</select>
+
+<label for="gamerId"
+id="gamerLabel"
+data-text="PSN-Online-ID *">
+PSN-Online-ID *
+</label>
+
+<input id="gamerId"
+type="text"
+maxlength="100"
+placeholder="Deine PSN-ID"
+data-placeholder="Deine PSN-ID">
+
+<p class="hint"
+data-text="Die Spielerkennung deiner gewählten Plattform ist Pflicht. Die andere Plattform musst du nicht angeben.">
+Die Spielerkennung deiner gewählten Plattform
+ist Pflicht. Die andere Plattform musst du
+nicht angeben.
+</p>
+
 </div>
 
-<button class="submit" id="submitBtn"
-  type="submit">Einloggen</button>
+<button class="submit"
+id="submitBtn"
+type="submit"
+data-text="Einloggen">
+Einloggen
+</button>
+
 </form>
 
 <p id="forgotArea"
-  style="text-align:center;margin-top:18px">
-  <a href="#" id="forgotLink">
-    Passwort vergessen?
-  </a>
+style="text-align:center;margin-top:18px">
+
+<a href="#"
+id="forgotLink"
+data-text="Passwort vergessen?">
+Passwort vergessen?
+</a>
+
 </p>
+
 </div>
 
-<div id="message" role="status"
-  aria-live="polite"></div>
+<div id="message"
+role="status"
+aria-live="polite"></div>
 
 <p style="text-align:center;margin-top:25px">
-  <a href="./">Zurück zur Startseite</a>
+
+<a href="./" data-text="Zurück zur Startseite">
+Zurück zur Startseite
+</a>
+
 </p>
 
 </div>
 </main>
 
-<footer>© Swiss NHL League | EST. 2022</footer>
+<footer data-no-translate>
+© Swiss NHL League | EST. 2022
+</footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script src="translations-world.js?v=20ZF15"></script>
+<script src="translations-auth.js?v=20ZF18B"></script>
+
 <script>
 "use strict";
 
-const SUPABASE_URL =
-  "https://avvsnfgdmamhabcyngds.supabase.co";
+const SUPABASE_URL=
+"https://avvsnfgdmamhabcyngds.supabase.co";
 
-const SUPABASE_KEY =
-  "sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
+const SUPABASE_KEY=
+"sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
 
-const client = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth:{
-      persistSession:true,
-      autoRefreshToken:true,
-      detectSessionInUrl:true
-    }
-  }
+const client=window.supabase.createClient(
+SUPABASE_URL,
+SUPABASE_KEY,
+{
+auth:{
+persistSession:true,
+autoRefreshToken:true,
+detectSessionInUrl:true
+}
+}
 );
 
-let mode = "login";
+const $=id=>document.getElementById(id);
 
-const $ = id => document.getElementById(id);
-const message = $("message");
-const submitBtn = $("submitBtn");
+const message=$("message");
+const submitBtn=$("submitBtn");
+
+let mode="login";
+let currentUser=null;
+let busy=false;
+let messageKey="";
+let messageError=null;
+let languageReloadPending=false;
+
+const initialMode=
+new URLSearchParams(window.location.search)
+.get("mode");
+
+function translate(value){
+
+const code=document.documentElement.lang||"de";
+
+if(window.SNHL_AUTH_I18N){
+
+return window.SNHL_AUTH_I18N.translate(
+value,
+code
+);
+
+}
+
+return value;
+
+}
+
+function setText(id,key){
+
+const element=$(id);
+
+element.dataset.text=key;
+element.textContent=translate(key);
+
+}
+
+function showMessage(key){
+
+messageKey=key||"";
+messageError=null;
+
+message.textContent=translate(messageKey);
+
+}
+
+function showError(error){
+
+messageError=error;
+messageKey="";
+
+message.textContent=
+window.SNHL_AUTH_I18N
+?window.SNHL_AUTH_I18N.translateError(error)
+:"Ein Fehler ist aufgetreten.";
+
+}
+
+function updateTranslations(){
+
+document.querySelectorAll("[data-text]")
+.forEach(element=>{
+
+element.textContent=translate(
+element.dataset.text
+);
+
+});
+
+document.querySelectorAll("[data-placeholder]")
+.forEach(element=>{
+
+element.placeholder=translate(
+element.dataset.placeholder
+);
+
+});
+
+if(messageError){
+
+message.textContent=
+window.SNHL_AUTH_I18N
+?window.SNHL_AUTH_I18N.translateError(messageError)
+:"Ein Fehler ist aufgetreten.";
+
+}else{
+
+message.textContent=translate(messageKey);
+
+}
+
+const code=document.documentElement.lang||"de";
+
+const installed=
+window.SNHL_AUTH_I18N
+?.getStatus()
+?.installedLanguages||["de"];
+
+$("languageNotice").textContent=
+installed.includes(code)
+?""
+:"Weitere Übersetzungen folgen. / More translations coming soon.";
+
+document.title=
+translate(currentUser?"Mein Konto":"Login")
++" | Swiss NHL League";
+
+}
+
+window.addEventListener(
+"snhl:language-changed",
+updateTranslations
+);
+
+window.addEventListener(
+"snhl:translations-updated",
+updateTranslations
+);
+
+function setBusy(value){
+
+busy=value;
+
+submitBtn.disabled=value;
+$("loginTab").disabled=value;
+$("registerTab").disabled=value;
+$("logoutBtn").disabled=value;
+
+for(const id of [
+"firstName",
+"lastName",
+"email",
+"password",
+"jerseyNumber",
+"position",
+"platform",
+"gamerId"
+]){
+
+$(id).disabled=value;
+
+}
+
+$("forgotLink").setAttribute(
+"aria-disabled",
+String(value)
+);
+
+}
 
 function showSession(user){
-  const loggedIn = Boolean(user);
 
-  $("sessionArea").style.display =
-    loggedIn ? "block" : "none";
+currentUser=user||null;
 
-  $("authArea").style.display =
-    loggedIn ? "none" : "block";
+const loggedIn=Boolean(currentUser);
 
-  $("sessionEmail").textContent =
-    user?.email || "";
+$("sessionArea").style.display=
+loggedIn?"block":"none";
 
-  $("heading").textContent =
-    loggedIn ? "Mein Konto" :
-    mode === "login" ? "Login" : "Registrieren";
+$("authArea").style.display=
+loggedIn?"none":"block";
 
-  if(loggedIn){
-    $("password").value = "";
-  }
+$("sessionEmail").textContent=
+currentUser?.email||"";
+
+setText(
+"heading",
+loggedIn
+?"Mein Konto"
+:mode==="register"
+?"Registrieren"
+:"Login"
+);
+
+if(loggedIn){
+
+$("password").value="";
+
+}
+
+updateTranslations();
+
 }
 
 async function checkSession(){
-  try{
-    const {data,error} =
-      await client.auth.getUser();
 
-    if(error){
-      showSession(null);
-      return;
-    }
+try{
 
-    showSession(data.user);
-  }catch(error){
-    showSession(null);
-    message.textContent =
-      "Sitzung konnte nicht geprüft werden.";
-  }
+const {data,error}=
+await client.auth.getUser();
+
+if(error){
+
+showSession(null);
+return;
+
+}
+
+showSession(data.user);
+
+}catch(error){
+
+showSession(null);
+
+showMessage(
+"Sitzung konnte nicht geprüft werden."
+);
+
+}
+
 }
 
 function setMode(next){
-  mode = next;
-  const registering = next === "register";
 
-  $("nameFields").style.display =
-    registering ? "block" : "none";
+if(busy)return;
 
-  $("playerFields").style.display =
-    registering ? "block" : "none";
+mode=next==="register"
+?"register"
+:"login";
 
-  for(const id of [
-    "firstName",
-    "lastName",
-    "jerseyNumber",
-    "position",
-    "platform",
-    "gamerId"
-  ]){
-    $(id).required = registering;
-  }
+const registering=mode==="register";
 
-  $("heading").textContent =
-    registering ? "Registrieren" : "Login";
+$("nameFields").style.display=
+registering?"block":"none";
 
-  submitBtn.textContent =
-    registering ? "Konto erstellen" : "Einloggen";
+$("playerFields").style.display=
+registering?"block":"none";
 
-  $("password").autocomplete =
-    registering ? "new-password" : "current-password";
+for(const id of [
+"firstName",
+"lastName",
+"jerseyNumber",
+"position",
+"platform",
+"gamerId"
+]){
 
-  $("loginTab").classList.toggle(
-    "active",!registering
-  );
+$(id).required=registering;
 
-  $("registerTab").classList.toggle(
-    "active",registering
-  );
-
-  $("forgotArea").style.display =
-    registering ? "none" : "block";
-
-  message.textContent = "";
 }
 
-$("platform").addEventListener("change",()=>{
-  const xbox = $("platform").value === "Xbox";
-
-  $("gamerLabel").textContent =
-    xbox ? "Xbox-Gamertag *" : "PSN-Online-ID *";
-
-  $("gamerId").placeholder =
-    xbox ? "Dein Xbox-Gamertag" : "Deine PSN-ID";
-
-  $("gamerId").value = "";
-});
-
-$("loginTab").onclick = () => setMode("login");
-$("registerTab").onclick = () => setMode("register");
-
-$("forgotLink").addEventListener(
-  "click",async event=>{
-    event.preventDefault();
-
-    const email = $("email").value.trim();
-
-    if(!email){
-      message.textContent =
-        "Bitte zuerst deine E-Mail-Adresse eingeben.";
-      $("email").focus();
-      return;
-    }
-
-    message.textContent =
-      "Wiederherstellungs-E-Mail wird angefordert ...";
-
-    try{
-      const {error} =
-        await client.auth.resetPasswordForEmail(
-          email,
-          {
-            redirectTo:new URL(
-              "reset-password.html",
-              window.location.href
-            ).href
-          }
-        );
-
-      if(error)throw error;
-
-      message.textContent =
-        "Falls ein Konto existiert, erhältst du " +
-        "eine E-Mail. Bitte auch Spam prüfen.";
-    }catch(error){
-      message.textContent =
-        "Passwort-Zurücksetzen konnte nicht " +
-        "gestartet werden.";
-    }
-  }
+setText(
+"heading",
+registering?"Registrieren":"Login"
 );
 
-$("authForm").onsubmit = async event=>{
-  event.preventDefault();
+setText(
+"submitBtn",
+registering?"Konto erstellen":"Einloggen"
+);
 
-  if(submitBtn.disabled)return;
+$("password").autocomplete=
+registering
+?"new-password"
+:"current-password";
 
-  submitBtn.disabled = true;
-  message.textContent = "Bitte warten ...";
+$("loginTab").classList.toggle(
+"active",
+!registering
+);
 
-  const email = $("email").value.trim();
-  const password = $("password").value;
+$("registerTab").classList.toggle(
+"active",
+registering
+);
 
-  try{
-    let result;
+$("forgotArea").style.display=
+registering?"none":"block";
 
-    if(mode === "register"){
-      const firstName = $("firstName").value.trim();
-      const lastName = $("lastName").value.trim();
-      const platform = $("platform").value;
-      const gamerId = $("gamerId").value.trim();
-      const position = $("position").value;
-      const jerseyText = $("jerseyNumber").value.trim();
-      const jerseyNumber = Number(jerseyText);
+showMessage("");
 
-      if(!firstName || !lastName || !gamerId){
-        throw new Error(
-          "Bitte alle Pflichtfelder ausfüllen."
-        );
-      }
+}
 
-      if(!["PS5","Xbox"].includes(platform)){
-        throw new Error(
-          "Bitte eine gültige Plattform auswählen."
-        );
-      }
+$("platform").addEventListener(
+"change",
+()=>{
 
-      if(![
-        "Torhüter","Verteidiger","Stürmer"
-      ].includes(position)){
-        throw new Error(
-          "Bitte eine gültige Position auswählen."
-        );
-      }
+const xbox=$("platform").value==="Xbox";
 
-      if(
-        !/^[0-9]{1,2}$/.test(jerseyText) ||
-        !Number.isInteger(jerseyNumber) ||
-        jerseyNumber < 1 ||
-        jerseyNumber > 99
-      ){
-        throw new Error(
-          "Trikotnummer muss zwischen 1 und 99 liegen."
-        );
-      }
+setText(
+"gamerLabel",
+xbox
+?"Xbox-Gamertag *"
+:"PSN-Online-ID *"
+);
 
-      result = await client.auth.signUp({
-        email,
-        password,
-        options:{
-          emailRedirectTo:window.location.href,
-          data:{
-            first_name:firstName,
-            last_name:lastName,
-            jersey_number:jerseyNumber,
-            position:position,
-            platform:platform,
-            gamer_id:gamerId
-          }
-        }
-      });
+$("gamerId").dataset.placeholder=
+xbox
+?"Dein Xbox-Gamertag"
+:"Deine PSN-ID";
 
-    }else{
-      result = await client.auth.signInWithPassword({
-        email,
-        password
-      });
-    }
+$("gamerId").placeholder=
+translate(
+$("gamerId").dataset.placeholder
+);
 
-    if(result.error)throw result.error;
+$("gamerId").value="";
 
-    if(mode === "register"){
-      message.textContent =
-        "Registrierung eingereicht. " +
-        "Bitte bestätige deine E-Mail-Adresse.";
+}
+);
 
-      if(result.data?.session){
-        showSession(result.data.user);
-      }
+$("loginTab").onclick=
+()=>setMode("login");
 
-    }else{
-      if(
-        !result.data?.user ||
-        !result.data?.session
-      ){
-        throw new Error(
-          "Keine gültige Sitzung erhalten."
-        );
-      }
+$("registerTab").onclick=
+()=>setMode("register");
 
-      showSession(result.data.user);
-      message.textContent =
-        "Erfolgreich eingeloggt!";
-    }
+$("forgotLink").addEventListener(
+"click",
+async event=>{
 
-  }catch(error){
-    message.textContent =
-      error.message || "Ein Fehler ist aufgetreten.";
+event.preventDefault();
 
-  }finally{
-    $("password").value = "";
-    submitBtn.disabled = false;
-  }
-};
+if(busy)return;
 
-$("logoutBtn").onclick = async()=>{
-  $("logoutBtn").disabled = true;
+const email=$("email").value.trim();
 
-  try{
-    const {error} = await client.auth.signOut();
-    if(error)throw error;
+if(!email){
 
-    showSession(null);
-    message.textContent =
-      "Erfolgreich abgemeldet.";
+showMessage(
+"Bitte zuerst deine E-Mail-Adresse eingeben."
+);
 
-  }catch(error){
-    message.textContent =
-      "Abmeldung fehlgeschlagen. Bitte erneut versuchen.";
+$("email").focus();
 
-  }finally{
-    $("logoutBtn").disabled = false;
-  }
-};
+return;
 
-client.auth.onAuthStateChange((_event,session)=>{
-  showSession(session?.user || null);
+}
+
+if(!$("email").reportValidity())return;
+
+setBusy(true);
+
+showMessage(
+"Wiederherstellungs-E-Mail wird angefordert ..."
+);
+
+try{
+
+const {error}=
+await client.auth.resetPasswordForEmail(
+email,
+{
+redirectTo:new URL(
+"reset-password.html",
+window.location.href
+).href
+}
+);
+
+if(error)throw error;
+
+showMessage(
+"Falls ein Konto existiert, erhältst du eine E-Mail. Bitte auch Spam prüfen."
+);
+
+}catch(error){
+
+showMessage(
+"Passwort-Zurücksetzen konnte nicht gestartet werden."
+);
+
+}finally{
+
+setBusy(false);
+
+}
+
+}
+);
+
+$("authForm").onsubmit=async event=>{
+
+event.preventDefault();
+
+if(busy)return;
+
+const submittingMode=mode;
+
+const email=$("email").value.trim();
+const password=$("password").value;
+
+const firstName=$("firstName").value.trim();
+const lastName=$("lastName").value.trim();
+const platform=$("platform").value;
+const gamerId=$("gamerId").value.trim();
+const position=$("position").value;
+const jerseyText=$("jerseyNumber").value.trim();
+const jerseyNumber=Number(jerseyText);
+
+setBusy(true);
+
+showMessage("Bitte warten ...");
+
+try{
+
+let result;
+
+if(password.length<12){
+
+throw new Error(
+"Das Passwort muss mindestens 12 Zeichen enthalten."
+);
+
+}
+
+if(submittingMode==="register"){
+
+if(!firstName||!lastName||!gamerId){
+
+throw new Error(
+"Bitte alle Pflichtfelder ausfüllen."
+);
+
+}
+
+if(!["PS5","Xbox"].includes(platform)){
+
+throw new Error(
+"Bitte eine gültige Plattform auswählen."
+);
+
+}
+
+if(![
+"Torhüter",
+"Verteidiger",
+"Stürmer"
+].includes(position)){
+
+throw new Error(
+"Bitte eine gültige Position auswählen."
+);
+
+}
+
+if(
+!/^[0-9]{1,2}$/.test(jerseyText)||
+!Number.isInteger(jerseyNumber)||
+jerseyNumber<1||
+jerseyNumber>99
+){
+
+throw new Error(
+"Trikotnummer muss zwischen 1 und 99 liegen."
+);
+
+}
+
+result=await client.auth.signUp({
+
+email,
+password,
+
+options:{
+
+emailRedirectTo:new URL(
+"login.html",
+window.location.href
+).href,
+
+data:{
+
+first_name:firstName,
+last_name:lastName,
+jersey_number:jerseyNumber,
+position,
+platform,
+gamer_id:gamerId
+
+}
+
+}
+
 });
 
+}else{
+
+result=await client.auth.signInWithPassword({
+
+email,
+password
+
+});
+
+}
+
+if(result.error)throw result.error;
+
+if(submittingMode==="register"){
+
+showMessage(
+"Registrierung eingereicht. Bitte bestätige deine E-Mail-Adresse."
+);
+
+if(result.data?.session){
+
+showSession(result.data.user);
+
+languageReloadPending=true;
+
+}
+
+}else{
+
+if(
+!result.data?.user||
+!result.data?.session
+){
+
+throw new Error(
+"Keine gültige Sitzung erhalten."
+);
+
+}
+
+showSession(result.data.user);
+
+showMessage(
+"Erfolgreich eingeloggt!"
+);
+
+languageReloadPending=true;
+
+}
+
+}catch(error){
+
+showError(error);
+
+}finally{
+
+$("password").value="";
+
+setBusy(false);
+
+if(languageReloadPending){
+
+window.location.replace(
+new URL(
+"login.html",
+window.location.href
+).href
+);
+
+}
+
+}
+
+};
+
+$("logoutBtn").onclick=async()=>{
+
+if(busy)return;
+
+setBusy(true);
+
+try{
+
+const {error}=await client.auth.signOut();
+
+if(error)throw error;
+
+showSession(null);
+
+showMessage(
+"Erfolgreich abgemeldet."
+);
+
+window.location.replace(
+new URL(
+"login.html",
+window.location.href
+).href
+);
+
+}catch(error){
+
+showMessage(
+"Abmeldung fehlgeschlagen. Bitte erneut versuchen."
+);
+
+}finally{
+
+setBusy(false);
+
+}
+
+};
+
+client.auth.onAuthStateChange(
+(_event,session)=>{
+
+showSession(session?.user||null);
+
+}
+);
+
+setMode(
+initialMode==="register"
+?"register"
+:"login"
+);
+
+updateTranslations();
+
 checkSession();
+
 </script>
+
+<script src="language.js?v=20ZF16E"></script>
+
 </body>
 </html>
+
 
 
