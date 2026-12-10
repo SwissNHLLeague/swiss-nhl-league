@@ -2632,7 +2632,136 @@ document.addEventListener(
 <script src="translations-world.js?v=20ZF15"></script>
 <script src="translations-auth.js?v=20ZF18B"></script>
 <script src="translations-player.js?v=20ZF19A"></script>
-<script src="language.js?v=20ZF16E"></script>  
+<script src="language.js?v=20ZF16E"></script>
+<script>
+(()=>{
+"use strict";
+
+const panel=document.createElement("div");
+panel.setAttribute("data-no-translate","");
+panel.style.marginTop="15px";
+
+const button=document.createElement("button");
+button.type="button";
+button.textContent="Übersetzungsverbindung testen";
+button.style.width="100%";
+
+const result=document.createElement("pre");
+result.style.whiteSpace="pre-wrap";
+result.style.overflowWrap="anywhere";
+result.setAttribute("role","status");
+
+panel.append(button,result);
+
+document.getElementById("logout").after(panel);
+
+button.addEventListener("click",async()=>{
+
+button.disabled=true;
+result.style.color="#b6c5da";
+result.textContent="Verbindung wird geprüft...";
+
+try{
+
+const actor=currentUser?.id;
+
+if(!actor){
+throw new Error("Keine Anmeldung vorhanden.");
+}
+
+const {data:authData,error:authError}=
+await client.auth.getUser();
+
+if(authError||authData?.user?.id!==actor){
+throw new Error("Anmeldung ungültig.");
+}
+
+const {data:sessionData,error:sessionError}=
+await client.auth.getSession();
+
+const session=sessionData?.session;
+
+if(
+sessionError||
+!session?.access_token||
+session.user.id!==actor
+){
+throw new Error("Keine gültige Sitzung.");
+}
+
+const response=await fetch(
+SUPABASE_URL+"/functions/v1/snhl-translate",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json",
+"apikey":SUPABASE_KEY,
+"Authorization":"Bearer "+session.access_token
+},
+body:JSON.stringify({}),
+signal:AbortSignal.timeout(15000)
+}
+);
+
+const data=await response.json();
+
+const {data:verified,error:verifyError}=
+await client.auth.getUser();
+
+if(
+verifyError||
+verified?.user?.id!==actor||
+currentUser?.id!==actor
+){
+throw new Error("Sitzung wurde geändert.");
+}
+
+const checks=[
+["Website-Herkunft",
+location.origin==="https://swissnhlleague.github.io"],
+["HTTP-Verbindung",response.status===200],
+["Anmeldung",data.authenticated===true],
+["Edge Function",data.service==="snhl-translate"],
+["Codeversion",data.version==="20ZF.21G.6"],
+["Geschützter Testbetrieb",
+data.status==="secure_test_mode"&&
+data.translation_enabled===false]
+];
+
+const passed=checks.filter(c=>c[1]).length;
+const failed=checks.length-passed;
+
+result.style.color=failed===0
+?"#70e6a0":"#f87171";
+
+result.textContent=
+"20ZF.21G.9\n\n"+
+checks.map(c=>
+(c[1]?"PASS":"FAIL")+" - "+c[0]
+).join("\n")+
+"\n\nHTTP: "+response.status+
+"\nPASS: "+passed+
+"\nFAIL: "+failed+
+"\nErgebnis: "+
+(100*passed/checks.length).toFixed(2)+" %";
+
+}catch(error){
+
+result.style.color="#f87171";
+result.textContent=
+"FAIL - Verbindungstest\n"+
+(error?.message||"Unbekannter Fehler");
+
+}finally{
+
+button.disabled=false;
+
+}
+
+});
+
+})();
+</script>
 </body>
 </html>
 
