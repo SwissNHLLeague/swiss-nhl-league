@@ -226,7 +226,80 @@ packs.rm=`PORTAL DA GIUGADERS · PS5 & XBOX|Controllar l'annunzia...|Annunzia ne
 
 /* ENDE ABSCHNITT 5 */
 /* ABSCHNITT 6 */
+/* ZUSÄTZLICHE SYSTEMTEXTE */
 
+const extraKeys=[
+"Rolle",
+"Status",
+"Antworten",
+"Seite"
+];
+
+const extraPacks={
+de:"Rolle|Status|Antworten|Seite",
+en:"Role|Status|Replies|Page",
+fr:"Rôle|Statut|Réponses|Page",
+it:"Ruolo|Stato|Risposte|Pagina",
+rm:"Rollas|Status|Respostas|Pagina",
+es:"Rol|Estado|Respuestas|Página",
+pt:"Função|Estado|Respostas|Página",
+fi:"Rooli|Tila|Vastaukset|Sivu",
+sv:"Roll|Status|Svar|Sida",
+no:"Rolle|Status|Svar|Side",
+da:"Rolle|Status|Svar|Side",
+cs:"Role|Stav|Odpovědi|Stránka",
+sk:"Rola|Stav|Odpovede|Strana",
+pl:"Rola|Status|Odpowiedzi|Strona",
+nl:"Rol|Status|Antwoorden|Pagina",
+lv:"Loma|Statuss|Atbildes|Lapa",
+lt:"Vaidmuo|Būsena|Atsakymai|Puslapis",
+et:"Roll|Olek|Vastused|Lehekülg",
+uk:"Роль|Статус|Відповіді|Сторінка",
+ru:"Роль|Статус|Ответы|Страница",
+hu:"Szerepkör|Állapot|Válaszok|Oldal",
+sl:"Vloga|Status|Odgovori|Stran",
+hr:"Uloga|Status|Odgovori|Stranica",
+sr:"Улога|Статус|Одговори|Страница",
+bs:"Uloga|Status|Odgovori|Stranica",
+sq:"Roli|Statusi|Përgjigjet|Faqja",
+ro:"Rol|Stare|Răspunsuri|Pagină",
+bg:"Роля|Статус|Отговори|Страница",
+el:"Ρόλος|Κατάσταση|Απαντήσεις|Σελίδα",
+tr:"Rol|Durum|Yanıtlar|Sayfa",
+ar:"الدور|الحالة|الردود|الصفحة",
+ja:"役割|ステータス|返信|ページ",
+ko:"역할|상태|답변|페이지",
+"zh-Hans":"角色|状态|回复|页",
+"zh-Hant":"角色|狀態|回覆|頁",
+is:"Hlutverk|Staða|Svör|Síða"
+};
+
+for(const code of Object.keys(packs)){
+
+const extra=extraPacks[code];
+
+if(
+typeof extra!=="string" ||
+extra.split("|").length!==extraKeys.length
+){
+
+throw new Error(
+"Missing extra translations: "+code
+);
+
+}
+
+}
+
+keys.push(...extraKeys);
+
+for(const code of Object.keys(packs)){
+
+packs[code]+="|"+extraPacks[code];
+
+}
+
+/* ENDE ZUSÄTZLICHE SYSTEMTEXTE */
 const expectedLanguages=[
 "de","en","fr","it","rm",
 "es","pt","fi","sv","no","da",
