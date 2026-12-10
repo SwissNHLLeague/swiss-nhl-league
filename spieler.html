@@ -2330,28 +2330,277 @@ snhlPlayerMail.install();
 /* ENDE SPIELERPORTAL POSTFACH */
 </script>
 <script>
-document.getElementById("email")
-.setAttribute("data-no-translate","");
+(()=>{
+"use strict";
 
-document.getElementById("gamingRequests")
-.setAttribute("data-no-translate","");
+const protectedIds=[
+"email",
+"gamingRequests",
+"snhlPM_identity",
+"snhlPM_detailContent",
+"snhlPM_replies",
+"snhlPM_list",
+"requests",
+"clubSelect",
+"snhlPM_counters",
+"snhlPM_page",
+"snhlPM_replyPage"
+];
 
-document.getElementById("snhlPM_identity")
-.setAttribute("data-no-translate","");
+for(const id of protectedIds){
+document.getElementById(id)
+?.setAttribute("data-no-translate","");
+}
 
-document.getElementById("snhlPM_detailContent")
-.setAttribute("data-no-translate","");
+const originals=new WeakMap();
 
-document.getElementById("snhlPM_replies")
-.setAttribute("data-no-translate","");
+function tr(value){
+return window.SNHL_PLAYER_I18N
+?.translate(value)||value;
+}
 
-document.getElementById("snhlPM_list")
-.setAttribute("data-no-translate","");
-document.getElementById("requests")
-.setAttribute("data-no-translate","");
+function translateNode(element,transform){
 
-document.getElementById("clubSelect")
-.setAttribute("data-no-translate","");</script>
+if(!element)return;
+
+const current=element.textContent;
+const previous=originals.get(element);
+
+const original=
+previous&&current===previous.rendered
+?previous.original
+:current;
+
+const rendered=transform(original);
+
+originals.set(element,{
+original,
+rendered
+});
+
+if(current!==rendered){
+element.textContent=rendered;
+}
+
+}
+
+function translateSystem(element){
+translateNode(element,value=>tr(value.trim()));
+}
+
+function translatePrefix(element,prefix,translateValue=false){
+
+translateNode(element,value=>{
+
+if(!value.startsWith(prefix+": "))return value;
+
+const content=value.slice(prefix.length+2);
+
+return tr(prefix)+": "+
+(translateValue?tr(content):content);
+
+});
+
+}
+
+function translateEmpty(id){
+
+const element=document.getElementById(id);
+
+if(element&&element.children.length===0){
+translateSystem(element);
+}
+
+}
+
+function refresh(){
+
+translateEmpty("gamingRequests");
+translateEmpty("requests");
+translateEmpty("snhlPM_list");
+translateEmpty("snhlPM_replies");
+
+document.querySelectorAll(
+"#clubSelect option"
+).forEach(option=>{
+
+if(option.value===""){
+translateSystem(option);
+}
+
+});
+
+document.querySelectorAll(
+"#requests .item"
+).forEach(item=>{
+
+translatePrefix(item.children[0],"Club");
+translatePrefix(item.children[1],"Status",true);
+
+});
+
+document.querySelectorAll(
+"#snhlPM_identity > p"
+).forEach((element,index)=>{
+
+if(index===0){
+translatePrefix(element,"Absender");
+}
+
+if(index===1){
+translatePrefix(element,"Rolle",true);
+}
+
+if(index===2){
+translatePrefix(element,"Club");
+}
+
+if(index===3){
+translateSystem(element);
+}
+
+});
+
+document.querySelectorAll(
+"#snhlPM_counters > div > div"
+).forEach(element=>{
+
+translateNode(element,value=>{
+
+if(value.endsWith(" ungelesen")){
+
+return tr(
+value.slice(0,-10)
+)+" · "+tr("Ungelesen");
+
+}
+
+return tr(value);
+
+});
+
+});
+
+document.querySelectorAll(
+"#snhlPM_list .item"
+).forEach(item=>{
+
+translateNode(item.children[1],value=>
+value.split(" · ").map(tr).join(" · ")
+);
+
+translatePrefix(
+item.children[2],"Status",true
+);
+
+translateNode(item.children[3],value=>
+value.replace(
+/^Antworten: (\d+) \| Ungelesen: (\d+)$/,
+(_,answers,unread)=>
+tr("Antworten")+": "+answers+
+" | "+tr("Ungelesen")+": "+unread
+)
+);
+
+translateSystem(
+item.querySelector("button")
+);
+
+});
+
+const detail=document.getElementById(
+"snhlPM_detailContent"
+);
+
+if(detail&&detail.children.length>=8){
+
+translatePrefix(detail.children[1],"Absender");
+translatePrefix(detail.children[2],"Club");
+translatePrefix(detail.children[3],"Kategorie",true);
+translatePrefix(detail.children[4],"Priorität",true);
+translatePrefix(detail.children[5],"Status",true);
+
+}
+
+document.querySelectorAll(
+"#snhlPM_replies .item"
+).forEach(item=>{
+
+if(item.style.borderLeft){
+
+translateSystem(
+item.querySelector("strong")
+);
+
+}
+
+});
+
+for(const id of [
+"snhlPM_page",
+"snhlPM_replyPage"
+]){
+
+translateNode(
+document.getElementById(id),
+value=>value.replace(
+/^Seite (\d+)$/,
+(_,number)=>tr("Seite")+" "+number
+)
+);
+
+}
+
+}
+
+const observer=new MutationObserver(()=>{
+
+observer.disconnect();
+
+try{
+refresh();
+}finally{
+observe();
+}
+
+});
+
+function observe(){
+
+observer.observe(document.body,{
+childList:true,
+subtree:true,
+characterData:true
+});
+
+}
+
+function update(){
+
+observer.disconnect();
+
+try{
+refresh();
+}finally{
+observe();
+}
+
+}
+
+document.addEventListener(
+"snhl:language-changed",update
+);
+
+document.addEventListener(
+"snhl:translations-updated",update
+);
+
+document.addEventListener(
+"DOMContentLoaded",update,{once:true}
+);
+
+})();
+</script>
 <script src="translations-world.js?v=20ZF15"></script>
 <script src="translations-auth.js?v=20ZF18B"></script>
 <script src="translations-player.js?v=20ZF19A"></script>
