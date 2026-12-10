@@ -546,30 +546,58 @@ $("gamingRequestForm").onsubmit = async event=>{
 };
 
 async function loadMembership(){
-  membershipReady = false;
+
+  membershipReady=false;
   updateJoinStatus();
 
-  const {data,error} = await client
-    .from("club_players")
-    .select("club_id,is_active")
-    .eq("user_id",currentUser.id)
-    .maybeSingle();
+  const actor=currentUser?.id;
 
-  if(error){
-    fail(error);
-    $("membership").textContent =
+  if(!actor)return;
+
+  try{
+
+    const {data,error}=await client.rpc(
+      "snhl_test_contact_sender_context"
+    );
+
+    if(currentUser?.id!==actor)return;
+
+    if(error)throw error;
+
+    if(
+      data?.sender_id!==actor ||
+      data?.is_test_data!==true ||
+      !["owner","gm","player","free_player"]
+        .includes(data?.sender_role)
+    ){
+      throw new Error(
+        "Ungültiger Nachrichtenkontext."
+      );
+    }
+
+    hasClub=data.sender_role!=="free_player";
+
+    membershipReady=true;
+
+    $("membership").textContent=hasClub
+      ?"Du bist bereits einem Club zugeordnet."
+      :"Du gehörst noch keinem Club an.";
+
+  }catch(error){
+
+    membershipReady=false;
+
+    $("membership").textContent=
       "Mitgliedschaft konnte nicht geprüft werden.";
-    return;
+
+    fail(error);
+
+  }finally{
+
+    updateJoinStatus();
+
   }
 
-  hasClub = Boolean(data);
-  membershipReady = true;
-
-  $("membership").textContent = hasClub
-    ? "Du bist bereits einem Club zugeordnet."
-    : "Du gehörst noch keinem Club an.";
-
-  updateJoinStatus();
 }
 
 async function loadClubs(){
