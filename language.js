@@ -16,7 +16,6 @@ de:"Deutsch",
 en:"Englisch",
 fr:"Französisch",
 it:"Italienisch",
-rm:"Rätoromanisch",
 es:"Spanisch",
 pt:"Portugiesisch",
 fi:"Finnisch",
@@ -34,9 +33,6 @@ uk:"Ukrainisch",
 ru:"Russisch",
 hu:"Ungarisch",
 sl:"Slowenisch",
-hr:"Kroatisch",
-sr:"Serbisch",
-bs:"Bosnisch",
 sq:"Albanisch",
 ro:"Rumänisch",
 bg:"Bulgarisch",
@@ -46,9 +42,12 @@ ar:"Arabisch",
 ja:"Japanisch",
 ko:"Koreanisch",
 "zh-Hans":"Chinesisch vereinfacht",
-"zh-Hant":"Chinesisch traditionell",
-is:"Isländisch"
+"zh-Hant":"Chinesisch traditionell"
 };
+
+const allowedLanguages=new Set(
+Object.keys(germanNames)
+);
 
 let client;
 let languages=[];
