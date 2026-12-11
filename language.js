@@ -534,7 +534,8 @@ const code=language?.language_code;
 if(
 typeof code!=="string"||
 !code||
-seen.has(code)
+seen.has(code)||
+!allowedLanguages.has(code)
 ){
 
 return false;
