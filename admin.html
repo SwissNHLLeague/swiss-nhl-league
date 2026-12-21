@@ -7928,7 +7928,1121 @@ const snhlAdminMail=(()=>{
 })();
 
 snhlAdminMail.install();
+/* BEGINN UEBERSETZUNGSVERWALTUNG - 20ZF.21ZO.150B */
 
+(() => {
+
+ "use strict";
+
+ const dashboard=document.getElementById("dashboard");
+ const navRoot=document.getElementById("nav");
+
+ if(!dashboard||!navRoot||
+    typeof showTab!=="function"||
+    document.getElementById("snhlTranslationNav"))return;
+
+ const style=document.createElement("style");
+
+ style.textContent=`
+  #snhlTranslationPanel .translation-card{
+   background:#192a45;
+   border:1px solid var(--line,#304c70);
+   border-radius:12px;
+   padding:15px;
+   margin:12px 0;
+   overflow-wrap:anywhere;
+  }
+
+  #snhlTranslationPanel .translation-card h3{
+   margin-top:0;
+  }
+
+  #snhlTranslationPanel .translation-good{
+   color:#76e0a2;
+  }
+
+  #snhlTranslationPanel .translation-wait{
+   color:#ffda87;
+  }
+
+  #snhlTranslationPanel .translation-bad{
+   color:#ff8290;
+  }
+
+  #snhlTranslationPanel .translation-track{
+   height:8px;
+   background:#344763;
+   border-radius:8px;
+   overflow:hidden;
+   margin:8px 0 14px;
+  }
+
+  #snhlTranslationPanel .translation-fill{
+   height:100%;
+   background:#357cf5;
+   width:0;
+  }
+
+  #snhlTranslationPanel textarea{
+   display:block;
+   width:100%;
+   min-height:90px;
+   padding:12px;
+   color:#fff;
+   background:#071321;
+   border:1px solid #45617f;
+   border-radius:8px;
+   font:inherit;
+   margin:8px 0;
+   resize:vertical;
+  }
+
+  #snhlTranslationPanel .translation-meta{
+   font-size:13px;
+  }
+ `;
+
+ document.head.appendChild(style);
+
+
+ // MENUEPUNKT
+
+ const nav=document.createElement("button");
+
+ nav.id="snhlTranslationNav";
+ nav.type="button";
+ nav.dataset.tab="snhlTranslation";
+ nav.className="hidden";
+ nav.textContent="Übersetzungsfehler";
+
+ navRoot.appendChild(nav);
+
+
+ // ADMIN-BEREICH
+
+ const panel=document.createElement("section");
+
+ panel.id="snhlTranslationPanel";
+ panel.className="panel hidden";
+ panel.dataset.section="snhlTranslation";
+
+ panel.innerHTML=`
+
+  <h2>Übersetzungsfehler</h2>
+
+  <p class="muted">
+   Testbetrieb. Keine automatische Freigabe.
+  </p>
+
+  <div class="grid">
+
+   <div class="metric">
+    <strong id="snhlTransErrorCount">–</strong>
+    Fehlgeschlagen
+   </div>
+
+   <div class="metric">
+    <strong id="snhlTransQuarantineCount">–</strong>
+    Notfallsperren
+   </div>
+
+   <div class="metric">
+    <strong id="snhlTransReadyCount">–</strong>
+    Manuelle Freigabe prüfbar
+   </div>
+
+  </div>
+
+  <p class="muted">
+   Es werden maximal 100 Aufträge angezeigt.
+  </p>
+
+  <button
+   type="button"
+   id="snhlTransRefresh"
+   class="info"
+  >
+   Aktualisieren
+  </button>
+
+  <p
+   id="snhlTransMessage"
+   role="status"
+   aria-live="polite"
+  ></p>
+
+  <div id="snhlTransList"></div>
+
+ `;
+
+ dashboard.appendChild(panel);
+
+ const get=id=>document.getElementById(id);
+
+ const list=get("snhlTransList");
+ const message=get("snhlTransMessage");
+ const refresh=get("snhlTransRefresh");
+
+ let rows=[];
+ let controls=[];
+ let timers=[];
+
+ const drafts=new Map();
+
+ let loading=false;
+ let acting=false;
+ let revoked=false;
+ let generation=0;
+ let lastRefresh=0;
+ let authBound=false;
+
+ const uuid=
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+
+ // BERECHTIGUNG
+
+ function allowed(){
+
+  return !revoked&&
+   typeof client!=="undefined"&&!!client&&
+   typeof currentUser!=="undefined"&&!!currentUser&&
+   typeof isLeagueController!=="undefined"&&
+   isLeagueController===true&&
+   !dashboard.classList.contains("hidden");
+
+ }
+
+ function active(){
+
+  return allowed()&&
+   !panel.classList.contains("hidden");
+
+ }
+
+
+ // SCHWEIZER ZEIT
+
+ function dateCH(value){
+
+  const d=new Date(value);
+
+  if(!value||!Number.isFinite(d.getTime())){
+   return "–";
+  }
+
+  return new Intl.DateTimeFormat("de-CH",{
+   timeZone:"Europe/Zurich",
+   dateStyle:"short",
+   timeStyle:"short"
+  }).format(d)+" Uhr";
+
+ }
+
+ function language(value){
+
+  if(typeof value!=="string")return "–";
+
+  try{
+
+   return new Intl.DisplayNames(
+    ["de-CH"],
+    {type:"language"}
+   ).of(value)||value;
+
+  }catch{
+
+   return value;
+
+  }
+
+ }
+
+
+ // SICHERE TEXTANZEIGE
+
+ function text(parent,tag,value,cls){
+
+  const el=document.createElement(tag);
+
+  el.textContent=String(value??"–");
+
+  if(cls)el.className=cls;
+
+  parent.appendChild(el);
+
+  return el;
+
+ }
+
+
+ // FREIGABEVORAUSSETZUNGEN
+
+ function previewValid(row){
+
+  const p=row.release_preview;
+
+  return row.is_test_data===true&&
+   row.quarantined===true&&
+   p?.preview_only===true&&
+   p.automatic_release===false&&
+   p.can_request_release===true&&
+   [
+    "manual_release_candidate",
+    "terminal_responses_confirmed",
+    "no_active_http"
+   ].includes(p.state);
+
+ }
+
+ function retryValid(row){
+
+  return row.is_test_data===true&&
+   row.quarantined===false&&
+   row.status==="failed"&&
+   row.attempts===3&&
+   Number(row.retained_parts)===0&&
+   Number(row.retained_batches)===0;
+
+ }
+
+ function validReason(value){
+
+  const n=Array.from(value.trim()).length;
+
+  return n>=10&&n<=2000;
+
+ }
+
+
+ // BUTTONS STEUERN
+
+ function syncButtons(){
+
+  refresh.disabled=
+   !active()||loading||acting;
+
+  for(const c of controls){
+
+   const eligible=c.kind==="release"
+    ?previewValid(c.row)
+    :retryValid(c.row);
+
+   const disabled=
+    !active()||loading||acting||!eligible;
+
+   if(c.input){
+
+    c.input.disabled=disabled;
+
+   }
+
+   c.button.disabled=
+    disabled||
+
+    (
+     c.kind==="release"&&
+     !validReason(c.input.value)
+    );
+
+  }
+
+ }
+
+
+ // DATEN BEI ABMELDUNG ENTFERNEN
+
+ function clear(){
+
+  generation++;
+  loading=false;
+
+  rows=[];
+  controls=[];
+  timers=[];
+
+  drafts.clear();
+
+  list.replaceChildren();
+
+  message.textContent="";
+
+  get("snhlTransErrorCount").textContent="–";
+  get("snhlTransQuarantineCount").textContent="–";
+  get("snhlTransReadyCount").textContent="–";
+
+ }
+
+ function syncVisibility(){
+
+  const ok=allowed();
+
+  nav.classList.toggle("hidden",!ok);
+
+  if(!ok){
+
+   panel.classList.add("hidden");
+
+   clear();
+
+  }else if(!authBound){
+
+   authBound=true;
+
+   client.auth.onAuthStateChange(
+    (event,session)=>{
+
+     if(
+      event==="SIGNED_OUT"||
+
+      (
+       session?.user?.id&&
+       session.user.id!==currentUser?.id
+      )
+     ){
+
+      revoked=true;
+
+      syncVisibility();
+
+     }
+
+    }
+   );
+
+  }
+
+  syncButtons();
+
+ }
+
+
+ // COUNTDOWN
+
+ function duration(seconds){
+
+  const n=Math.max(0,Math.ceil(seconds));
+
+  const h=Math.floor(n/3600);
+  const m=Math.floor((n%3600)/60);
+  const s=n%60;
+
+  return [h,m,s]
+   .map(x=>String(x).padStart(2,"0"))
+   .join(":");
+
+ }
+
+
+ // UEBERSICHT DARSTELLEN
+
+ function render(){
+
+  controls=[];
+  timers=[];
+
+  list.replaceChildren();
+
+  get("snhlTransErrorCount").textContent=
+   String(rows.length);
+
+  get("snhlTransQuarantineCount").textContent=
+   String(
+    rows.filter(
+     r=>r.quarantined===true
+    ).length
+   );
+
+  get("snhlTransReadyCount").textContent=
+   String(
+    rows.filter(previewValid).length
+   );
+
+  if(!rows.length){
+
+   text(
+    list,
+    "p",
+    "Keine fehlgeschlagenen Übersetzungsaufträge vorhanden.",
+    "translation-good"
+   );
+
+   return;
+
+  }
+
+  for(const row of rows){
+
+   const p=row.release_preview||{};
+
+   const card=document.createElement("article");
+
+   card.className="translation-card";
+
+   list.appendChild(card);
+
+   const types={
+    message:"Nachricht",
+    subject:"Betreff",
+    reply:"Antwort"
+   };
+
+   text(
+    card,
+    "h3",
+    types[row.content_type]||
+    "Übersetzungsauftrag"
+   );
+
+   text(
+    card,
+    "p",
+    language(row.source_language)+
+    " → "+
+    language(row.target_language)
+   );
+
+   text(
+    card,
+    "p",
+    row.is_test_data===true
+     ?"Testauftrag"
+     :"Echter Auftrag – gesperrt",
+    "muted"
+   );
+
+   text(
+    card,
+    "p",
+    row.quarantined===true
+     ?"Notfallsperre aktiv"
+     :"Übersetzung fehlgeschlagen"
+   );
+
+   text(
+    card,
+    "p",
+    "Versuche: "+
+    String(row.attempts??"–")
+   );
+
+   text(
+    card,
+    "p",
+    "Aktualisiert: "+
+    dateCH(row.updated_at),
+    "muted translation-meta"
+   );
+
+   text(
+    card,
+    "p",
+    "Auftrags-ID: "+row.job_id,
+    "muted translation-meta"
+   );
+
+   text(
+    card,
+    "p",
+    p.label||
+    "Freigabestatus nicht verfügbar",
+
+    previewValid(row)
+     ?"translation-good"
+     :"translation-wait"
+   );
+
+
+   // HTTP-INFORMATIONEN
+
+   if(p.preview_only===true){
+
+    text(
+     card,
+     "p",
+
+     "HTTP-Anfragen: "+
+      (p.http_count??"–")+
+
+     " · Wartend: "+
+      (p.queued_count??"–")+
+
+     " · Antworten: "+
+      (p.response_count??"–")+
+
+     " · Fehlend: "+
+      (p.missing_count??"–"),
+
+     "muted translation-meta"
+    );
+
+    if(
+     p.earliest_release_at&&
+     Number.isInteger(p.remaining_seconds)
+    ){
+
+     text(
+      card,
+      "p",
+      "Früheste Prüfung: "+
+      dateCH(p.earliest_release_at),
+      "muted"
+     );
+
+     if(p.state==="minimum_age_blocked"){
+
+      const countdown=text(
+       card,
+       "strong",
+       "Restwartezeit: "+
+       duration(p.remaining_seconds),
+       "translation-wait"
+      );
+
+      const track=document.createElement("div");
+      track.className="translation-track";
+
+      const fill=document.createElement("div");
+      fill.className="translation-fill";
+
+      track.appendChild(fill);
+      card.appendChild(track);
+
+      timers.push({
+
+       countdown,
+       fill,
+       remaining:p.remaining_seconds,
+       start:performance.now()
+
+      });
+
+     }
+
+    }
+
+   }
+
+
+   // MANUELLE FREIGABE
+
+   if(
+    row.quarantined===true&&
+    row.is_test_data===true
+   ){
+
+    const form=document.createElement("form");
+
+    const label=text(
+     form,
+     "label",
+     "Pflichtbegründung (10–2000 Zeichen)"
+    );
+
+    const input=document.createElement("textarea");
+
+    input.id="snhl-reason-"+row.job_id;
+
+    label.htmlFor=input.id;
+
+    input.maxLength=2000;
+    input.required=true;
+
+    input.placeholder=
+     "Begründung für die manuelle Freigabe";
+
+    input.value=
+     drafts.get(row.job_id)||"";
+
+    form.appendChild(input);
+
+    const button=text(
+     form,
+     "button",
+     "Manuell freigeben"
+    );
+
+    button.type="submit";
+
+    controls.push({
+
+     kind:"release",
+     row,
+     input,
+     button
+
+    });
+
+    input.addEventListener("input",()=>{
+
+     if(input.value){
+
+      drafts.set(row.job_id,input.value);
+
+     }else{
+
+      drafts.delete(row.job_id);
+
+     }
+
+     syncButtons();
+
+    });
+
+    form.addEventListener("submit",event=>{
+
+     event.preventDefault();
+
+     action(
+      row,
+      "release",
+      input.value.trim()
+     );
+
+    });
+
+    card.appendChild(form);
+
+
+   // NORMALEN FEHLER ERNEUT VERARBEITEN
+
+   }else if(retryValid(row)){
+
+    const button=text(
+     card,
+     "button",
+     "Erneuten Versuch prüfen"
+    );
+
+    button.type="button";
+
+    controls.push({
+
+     kind:"retry",
+     row,
+     button,
+     input:null
+
+    });
+
+    button.onclick=()=>{
+
+     action(row,"retry","");
+
+    };
+
+   }
+
+  }
+
+  syncButtons();
+
+  tick();
+
+ }
+
+
+ // FEHLERUEBERSICHT AUS SUPABASE LADEN
+
+ async function load(notice=""){
+
+  if(!active()||loading||acting){
+   return false;
+  }
+
+  const token=++generation;
+
+  loading=true;
+
+  lastRefresh=performance.now();
+
+  syncButtons();
+
+  message.textContent=
+   "Übersetzungsfehler werden geladen...";
+
+  try{
+
+   const {data,error}=await client.rpc(
+    "snhl_admin_list_translation_errors"
+   );
+
+   if(token!==generation||!allowed()){
+    return false;
+   }
+
+   if(error)throw error;
+
+   if(
+    !Array.isArray(data)||
+
+    data.some(
+     r=>!r||
+     typeof r.job_id!=="string"||
+     !uuid.test(r.job_id)
+    )
+   ){
+
+    throw Error("Ungültige Fehlerübersicht");
+
+   }
+
+   rows=data;
+
+   const ids=new Set(
+    rows.map(r=>r.job_id)
+   );
+
+   for(const id of drafts.keys()){
+
+    if(!ids.has(id))drafts.delete(id);
+
+   }
+
+   lastRefresh=performance.now();
+
+   render();
+
+   message.textContent=
+    notice||"Fehlerübersicht aktualisiert.";
+
+   return true;
+
+  }catch(e){
+
+   if(token!==generation||!allowed()){
+    return false;
+   }
+
+   rows=[];
+   controls=[];
+   timers=[];
+
+   list.replaceChildren();
+
+   get("snhlTransErrorCount").textContent="–";
+   get("snhlTransQuarantineCount").textContent="–";
+   get("snhlTransReadyCount").textContent="–";
+
+   message.textContent=
+    (notice?notice+" ":"")+
+    "Fehlerübersicht nicht verfügbar. Bitte erneut aktualisieren.";
+
+   return false;
+
+  }finally{
+
+   if(token===generation){
+
+    loading=false;
+
+    syncButtons();
+
+   }
+
+  }
+
+ }
+
+
+ // DEUTSCHE RUECKMELDUNGEN
+
+ const replies={
+
+  busy:
+   "Das System ist beschäftigt. Bitte später erneut prüfen.",
+
+  minimum_age_blocked:
+   "Die Mindestwartezeit ist noch nicht abgelaufen.",
+
+  queued_blocked:
+   "Die HTTP-Anfrage befindet sich noch in der Warteschlange.",
+
+  response_review_blocked:
+   "Eine HTTP-Antwort muss geprüft werden.",
+
+  active_parts_blocked:
+   "Mindestens ein Teilauftrag bleibt gesperrt.",
+
+  mixed_job_blocked:
+   "Gemischter Auftrag bleibt gesperrt.",
+
+  invalid_reason:
+   "Die Pflichtbegründung ist ungültig.",
+
+  invalid_status:
+   "Der Auftragsstatus hat sich verändert.",
+
+  invalid_job:
+   "Der Auftrag ist nicht mehr verfügbar.",
+
+  test_mode_blocked:
+   "Echte Nachrichten bleiben gesperrt.",
+
+  quarantine_blocked:
+   "Dieser Auftrag benötigt eine manuelle Freigabe.",
+
+  warning_data_blocked:
+   "Eine Qualitätswarnung verhindert die Freigabe.",
+
+  translation_exists:
+   "Eine Übersetzung ist bereits vorhanden.",
+
+  source_changed:
+   "Der Originaltext wurde verändert.",
+
+  invalid_language:
+   "Die Sprache ist nicht zugelassen.",
+
+  http_registry_blocked:
+   "Die HTTP-Registrierung ist ungültig.",
+
+  retained_data_blocked:
+   "Gesicherte Fehlerdaten verhindern die Wiederholung."
+
+ };
+
+
+ // FREIGABE AUSFUEHREN
+
+ async function action(row,kind,reason){
+
+  if(
+   !active()||
+   loading||
+   acting||
+   !rows.includes(row)
+  )return;
+
+  if(
+   kind==="release"&&
+   (
+    !previewValid(row)||
+    !validReason(reason)
+   )
+  )return;
+
+  if(kind==="retry"&&!retryValid(row)){
+   return;
+  }
+
+  const question=kind==="release"
+
+   ?"Diesen Testauftrag manuell freigeben? Fehlerdaten werden archiviert. Eine externe Anfrage wird dadurch nicht abgebrochen."
+
+   :"Einen erneuten Übersetzungsversuch für diesen Testauftrag vorbereiten?";
+
+  if(!confirm(question))return;
+
+  acting=true;
+
+  syncButtons();
+
+  message.textContent=
+   "Sicherheitsbedingungen werden serverseitig geprüft...";
+
+  let notice;
+
+  try{
+
+   const result=kind==="release"
+
+    ?await client.rpc(
+     "snhl_admin_release_translation_quarantine",
+     {
+      p_job_id:row.job_id,
+      p_reason:reason
+     }
+    )
+
+    :await client.rpc(
+     "snhl_admin_retry_translation_job",
+     {
+      p_job_id:row.job_id
+     }
+    );
+
+   if(!allowed())return;
+
+   if(result.error)throw result.error;
+
+   const expected=kind==="release"
+    ?"release_scheduled"
+    :"retry_scheduled";
+
+   if(result.data===expected){
+
+    drafts.delete(row.job_id);
+
+    notice=
+     "Auftrag erfolgreich für die erneute Verarbeitung vorbereitet.";
+
+   }else{
+
+    notice=
+     replies[result.data]||
+
+     "Freigabe nicht durchgeführt. Bitte den Auftrag prüfen.";
+
+   }
+
+  }catch{
+
+   notice=
+    "Das Ergebnis konnte nicht bestätigt werden. Bitte zuerst die Übersicht aktualisieren.";
+
+  }finally{
+
+   acting=false;
+
+   syncButtons();
+
+  }
+
+  if(active())await load(notice);
+
+ }
+
+
+ // RESTWARTEZEIT AKTUALISIEREN
+
+ function tick(){
+
+  if(!active()||document.hidden)return;
+
+  for(const timer of timers){
+
+   const left=Math.max(
+    0,
+    Math.ceil(
+
+     timer.remaining-
+
+     (
+      performance.now()-timer.start
+     )/1000
+
+    )
+   );
+
+   timer.countdown.textContent=
+
+    left>0
+
+     ?"Restwartezeit: "+duration(left)
+
+     :"Mindestwartezeit abgelaufen – Status erneut prüfen";
+
+   timer.fill.style.width=
+
+    Math.max(
+     0,
+     Math.min(
+      100,
+      100*(1-left/21600)
+     )
+    )+"%";
+
+  }
+
+ }
+
+
+ // MENUE UND AKTUALISIERUNG
+
+ nav.onclick=()=>{
+
+  if(!allowed())return;
+
+  showTab("snhlTranslation");
+
+  load();
+
+ };
+
+ refresh.onclick=()=>load();
+
+ const observer=
+  new MutationObserver(syncVisibility);
+
+ observer.observe(
+  dashboard,
+  {
+   attributes:true,
+   attributeFilter:["class"]
+  }
+ );
+
+ const panelObserver=
+  new MutationObserver(()=>{
+
+   syncButtons();
+
+   tick();
+
+  });
+
+ panelObserver.observe(
+  panel,
+  {
+   attributes:true,
+   attributeFilter:["class"]
+  }
+ );
+
+
+ // AUTOMATISCHE ANZEIGENAKTUALISIERUNG
+ // KEINE AUTOMATISCHE FREIGABE
+
+ setInterval(()=>{
+
+  if(!active()||document.hidden)return;
+
+  tick();
+
+  if(
+
+   !loading&&
+   !acting&&
+
+   performance.now()-lastRefresh>=60000&&
+
+   !(
+    panel.contains(document.activeElement)&&
+    document.activeElement?.tagName==="TEXTAREA"
+   )
+
+  ){
+
+   load();
+
+  }
+
+ },1000);
+
+ document.addEventListener(
+  "visibilitychange",
+  ()=>{
+
+   if(
+    !document.hidden&&
+    active()&&
+    !loading&&
+    !acting
+   ){
+
+    load();
+
+   }
+
+  }
+ );
+
+ syncVisibility();
+
+})();
+
+/* ENDE UEBERSETZUNGSVERWALTUNG - 20ZF.21ZO.150B */
 /* ENDE SPIELER- UND CLUBNACHRICHTEN
    VERSION 1.12.835E.297Q.5I.20ZD */</script>
 </body>
