@@ -9042,7 +9042,934 @@ snhlAdminMail.install();
 
 })();
 
-/* ENDE UEBERSETZUNGSVERWALTUNG - 20ZF.21ZO.150B */
+/* STAT.21K – LIGATABELLEN-VEROEFFENTLICHUNG */
+
+(()=>{
+
+  const dashboard=document.getElementById("dashboard");
+
+  const navHost=document.getElementById("nav");
+
+  if(
+
+    !dashboard||
+
+    !navHost||
+
+    document.getElementById("leaguePublicationNav")
+
+  )return;
+
+
+  const nav=document.createElement("button");
+
+  nav.id="leaguePublicationNav";
+
+  nav.type="button";
+
+  nav.dataset.tab="leagueTablePublication";
+
+  nav.className="hidden";
+
+  nav.textContent="📊 Ligatabellen";
+
+  navHost.appendChild(nav);
+
+
+  const panel=document.createElement("section");
+
+  panel.className="panel hidden";
+
+  panel.dataset.section="leagueTablePublication";
+
+
+  panel.innerHTML=`
+
+    <h2>📊 Ligatabellen verwalten</h2>
+
+    <p class="muted">
+
+      Freigabe der öffentlichen Ranglisten pro Saison.
+
+      Der automatische EA-Import wird dadurch nicht verändert.
+
+    </p>
+
+    <button
+      type="button"
+      class="info"
+      id="snhlPubReload">
+
+      Status aktualisieren
+
+    </button>
+
+    <label for="snhlPubSeason">
+
+      Saison
+
+    </label>
+
+    <select
+
+      id="snhlPubSeason"
+
+      disabled>
+
+    </select>
+
+    <div class="notice">
+
+      <strong id="snhlPubState">
+
+        Noch kein Status geladen.
+
+      </strong>
+
+      <p
+
+        id="snhlPubDate"
+
+        class="muted">
+
+      </p>
+
+    </div>
+
+    <form id="snhlPubForm">
+
+      <label for="snhlPubReason">
+
+        Begründung der Statusänderung
+
+      </label>
+
+      <textarea
+
+        id="snhlPubReason"
+
+        rows="4"
+
+        required
+
+        disabled
+
+        style="width:100%;padding:12px;background:#071321;border:1px solid #45617f;border-radius:8px;color:white;margin:6px 0 14px;font:inherit;resize:vertical;"
+
+        placeholder="Begründung eingeben">
+
+      </textarea>
+
+      <button
+
+        type="submit"
+
+        id="snhlPubSubmit"
+
+        disabled>
+
+        Ligatabellen veröffentlichen
+
+      </button>
+
+    </form>
+
+    <p
+
+      id="snhlPubMessage"
+
+      role="status"
+
+      aria-live="polite"
+
+      class="muted">
+
+    </p>
+
+  `;
+
+
+  dashboard.appendChild(panel);
+
+
+  const get=id=>
+
+    document.getElementById("snhlPub"+id);
+
+
+  const season=get("Season");
+
+  const reason=get("Reason");
+
+  const submit=get("Submit");
+
+  const reload=get("Reload");
+
+  const msg=get("Message");
+
+
+  let rows=[];
+
+  let loading=false;
+
+  let saving=false;
+
+  let revoked=false;
+
+  let authBound=false;
+
+  let generation=0;
+
+
+  /*
+    ADMINISTRATORBERECHTIGUNG
+  */
+
+  function allowed(){
+
+    return !revoked&&
+
+      !!client&&
+
+      !!currentUser&&
+
+      ["owner","league_admin"].includes(adminRole)&&
+
+      !dashboard.classList.contains("hidden");
+
+  }
+
+
+  function active(){
+
+    return allowed()&&
+
+      !panel.classList.contains("hidden");
+
+  }
+
+
+  function selected(){
+
+    return rows.find(
+
+      r=>r.season===season.value
+
+    );
+
+  }
+
+
+  /*
+    BEDIENUNG SCHÜTZEN
+  */
+
+  function syncButtons(){
+
+    const enabled=
+
+      active()&&!loading&&!saving;
+
+
+    const row=selected();
+
+
+    reload.disabled=!enabled;
+
+
+    season.disabled=
+
+      !enabled||!rows.length;
+
+
+    reason.disabled=
+
+      !enabled||!row;
+
+
+    submit.disabled=
+
+      !enabled||
+
+      !row||
+
+      !reason.value.trim();
+
+
+    submit.textContent=row?.published
+
+      ?"Ligatabellen verbergen"
+
+      :"Ligatabellen veröffentlichen";
+
+
+    submit.classList.toggle(
+
+      "danger",
+
+      row?.published===true
+
+    );
+
+  }
+
+
+  /*
+    AKTUELLEN STATUS ANZEIGEN
+  */
+
+  function renderStatus(){
+
+    const row=selected();
+
+    const state=get("State");
+
+
+    state.textContent=row
+
+      ?(
+
+        row.published
+
+          ?"Veröffentlicht"
+
+          :"Verborgen"
+
+      )
+
+      :"Keine Saison verfügbar.";
+
+
+    state.className=row
+
+      ?(
+
+        row.published
+
+          ?"status-open"
+
+          :"status-closed"
+
+      )
+
+      :"muted";
+
+
+    const date=row?.published_at
+
+      ?new Date(row.published_at)
+
+      :null;
+
+
+    get("Date").textContent=
+
+      row?.published&&
+
+      date&&
+
+      Number.isFinite(date.getTime())
+
+      ?"Veröffentlicht seit "+
+
+        new Intl.DateTimeFormat(
+
+          "de-CH",
+
+          {
+
+            timeZone:"Europe/Zurich",
+
+            dateStyle:"medium",
+
+            timeStyle:"short"
+
+          }
+
+        ).format(date)+" Uhr"
+
+      :"";
+
+
+    syncButtons();
+
+  }
+
+
+  /*
+    SAISONAUSWAHL
+  */
+
+  function fillSeasons(previous){
+
+    season.replaceChildren();
+
+
+    if(!rows.length){
+
+      const opt=document.createElement("option");
+
+      opt.value="";
+
+      opt.textContent="Keine Saison verfügbar";
+
+      season.appendChild(opt);
+
+    }else{
+
+      for(const row of rows){
+
+        const opt=document.createElement("option");
+
+        opt.value=row.season;
+
+        opt.textContent=row.season;
+
+        season.appendChild(opt);
+
+      }
+
+
+      season.value=
+
+        rows.some(r=>r.season===previous)
+
+          ?previous
+
+          :rows[0].season;
+
+    }
+
+
+    renderStatus();
+
+  }
+
+
+  /*
+    DATEN BEI ABMELDUNG ENTFERNEN
+  */
+
+  function clear(){
+
+    generation++;
+
+    loading=false;
+
+    saving=false;
+
+    rows=[];
+
+    reason.value="";
+
+    msg.textContent="";
+
+    fillSeasons("");
+
+  }
+
+
+  function revokeAccess(){
+
+    revoked=true;
+
+    nav.classList.add("hidden");
+
+    panel.classList.add("hidden");
+
+    clear();
+
+  }
+
+
+  function syncVisibility(){
+
+    const ok=allowed();
+
+
+    nav.classList.toggle("hidden",!ok);
+
+
+    if(!ok){
+
+      panel.classList.add("hidden");
+
+      clear();
+
+      return;
+
+    }
+
+
+    if(!authBound){
+
+      authBound=true;
+
+      const expected=currentUser.id;
+
+
+      client.auth.onAuthStateChange(
+
+        (event,session)=>{
+
+          if(
+
+            event==="SIGNED_OUT"||
+
+            (
+
+              session?.user?.id&&
+
+              session.user.id!==expected
+
+            )
+
+          ){
+
+            revokeAccess();
+
+          }
+
+        }
+
+      );
+
+    }
+
+
+    syncButtons();
+
+  }
+
+
+  /*
+    OFFIZIELLEN VEROEFFENTLICHUNGSSTATUS LADEN
+  */
+
+  async function load(){
+
+    if(
+
+      !active()||
+
+      loading||
+
+      saving
+
+    )return false;
+
+
+    const version=++generation;
+
+    const previous=season.value;
+
+
+    loading=true;
+
+    rows=[];
+
+    fillSeasons("");
+
+
+    msg.textContent=
+
+      "Lade Veröffentlichungsstatus …";
+
+
+    syncButtons();
+
+
+    try{
+
+      const {data,error}=await client.rpc(
+
+        "snhl_admin_list_league_table_publication"
+
+      );
+
+
+      if(
+
+        version!==generation||
+
+        !allowed()
+
+      )return false;
+
+
+      if(error||!Array.isArray(data)){
+
+        throw error||
+
+          new Error("Ungültige Antwort");
+
+      }
+
+
+      if(
+
+        data.some(r=>
+
+          !r||
+
+          typeof r.season!=="string"||
+
+          typeof r.published!=="boolean"
+
+        )
+
+      ){
+
+        throw new Error("Ungültiger Saisonstatus");
+
+      }
+
+
+      rows=data;
+
+
+      fillSeasons(previous);
+
+
+      msg.textContent=rows.length
+
+        ?""
+
+        :"Keine verwaltbaren Saisons vorhanden.";
+
+
+      return true;
+
+
+    }catch(e){
+
+      if(
+
+        version!==generation||
+
+        !allowed()
+
+      )return false;
+
+
+      rows=[];
+
+      fillSeasons("");
+
+
+      msg.textContent=
+
+        "Status konnte nicht geladen werden.";
+
+
+      if(e?.code==="42501"){
+
+        msg.textContent="Zugriff verweigert.";
+
+      }
+
+
+      return false;
+
+
+    }finally{
+
+      if(version===generation){
+
+        loading=false;
+
+        syncButtons();
+
+      }
+
+    }
+
+  }
+
+
+  /*
+    LIGATABELLEN VEROEFFENTLICHEN ODER VERBERGEN
+  */
+
+  async function changePublication(event){
+
+    event.preventDefault();
+
+
+    if(
+
+      !active()||
+
+      loading||
+
+      saving
+
+    )return;
+
+
+    const row=selected();
+
+    const explanation=reason.value.trim();
+
+
+    if(!row||!explanation)return;
+
+
+    const target=!row.published;
+
+
+    const action=target
+
+      ?"veröffentlichen"
+
+      :"verbergen";
+
+
+    if(
+
+      !window.confirm(
+
+        "Ligatabellen der Saison "+
+
+        row.season+
+
+        " wirklich "+
+
+        action+
+
+        "?"
+
+      )
+
+    )return;
+
+
+    const version=++generation;
+
+
+    saving=true;
+
+
+    syncButtons();
+
+
+    msg.textContent=
+
+      "Speichere Änderung …";
+
+
+    let feedback="";
+
+
+    try{
+
+      const {data,error}=await client.rpc(
+
+        "snhl_admin_set_league_table_publication",
+
+        {
+
+          p_season:row.season,
+
+          p_publish:target,
+
+          p_reason:explanation
+
+        }
+
+      );
+
+
+      if(
+
+        version!==generation||
+
+        !allowed()
+
+      )return;
+
+
+      if(
+
+        error||
+
+        data?.season!==row.season||
+
+        data?.published!==target||
+
+        typeof data?.changed!=="boolean"
+
+      ){
+
+        throw error||
+
+          new Error("Nicht bestätigter Status");
+
+      }
+
+
+      reason.value="";
+
+
+      feedback=data.changed
+
+        ?"Status erfolgreich geändert."
+
+        :"Status war bereits gesetzt.";
+
+
+    }catch(e){
+
+      if(
+
+        version!==generation||
+
+        !allowed()
+
+      )return;
+
+
+      feedback=e?.code==="42501"
+
+        ?"Zugriff verweigert."
+
+        :"Änderung nicht bestätigt. Bitte den aktuellen Status prüfen.";
+
+
+    }finally{
+
+      if(version===generation){
+
+        saving=false;
+
+        syncButtons();
+
+      }
+
+    }
+
+
+    if(
+
+      version!==generation||
+
+      !active()
+
+    )return;
+
+
+    const refreshed=await load();
+
+
+    if(allowed()&&active()){
+
+      msg.textContent=
+
+        feedback+
+
+        (
+
+          refreshed
+
+            ?""
+
+            :" Status konnte nicht aktualisiert werden."
+
+        );
+
+    }
+
+  }
+
+
+  /*
+    NAVIGATION UND BEDIENUNG
+  */
+
+  nav.onclick=()=>{
+
+    if(!allowed())return;
+
+    showTab("leagueTablePublication");
+
+    load();
+
+  };
+
+
+  reload.onclick=()=>load();
+
+
+  season.onchange=()=>{
+
+    reason.value="";
+
+    renderStatus();
+
+  };
+
+
+  reason.oninput=syncButtons;
+
+
+  get("Form").onsubmit=changePublication;
+
+
+  document.getElementById("logout")?.addEventListener(
+
+    "click",
+
+    revokeAccess
+
+  );
+
+
+  const dashboardObserver=
+
+    new MutationObserver(syncVisibility);
+
+
+  dashboardObserver.observe(
+
+    dashboard,
+
+    {
+
+      attributes:true,
+
+      attributeFilter:["class"]
+
+    }
+
+  );
+
+
+  const panelObserver=
+
+    new MutationObserver(syncButtons);
+
+
+  panelObserver.observe(
+
+    panel,
+
+    {
+
+      attributes:true,
+
+      attributeFilter:["class"]
+
+    }
+
+  );
+
+
+  syncVisibility();
+
+
+})();
+
+/* ENDE STAT.21K *//* ENDE UEBERSETZUNGSVERWALTUNG - 20ZF.21ZO.150B */
 /* ENDE SPIELER- UND CLUBNACHRICHTEN
    VERSION 1.12.835E.297Q.5I.20ZD */</script>
 </body>
