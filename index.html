@@ -18,7 +18,6 @@
 }
 
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
 
 body{
@@ -29,9 +28,7 @@ body{
 }
 
 a{color:inherit;text-decoration:none}
-
 button,select{font:inherit}
-
 button{cursor:pointer}
 
 button:focus-visible,a:focus-visible{
@@ -126,9 +123,7 @@ main{
 h1,h2,h3,p{margin-top:0}
 
 h1{font-size:clamp(27px,5vw,46px)}
-
 h2{font-size:21px;margin-bottom:0}
-
 h3{font-size:17px}
 
 .muted{color:var(--muted)}
@@ -204,7 +199,10 @@ h3{font-size:17px}
   color:#c2d4e9;
 }
 
-.live{color:#ff7474;font-weight:bold}
+.live{
+  color:#ff7474;
+  font-weight:bold;
+}
 
 .grid{
   display:grid;
@@ -311,7 +309,6 @@ select{
 }
 
 .good{color:#70e6a0!important}
-
 .bad{color:#ff8b8b!important}
 
 .empty{
@@ -333,9 +330,18 @@ select{
   margin-bottom:12px;
 }
 
+.stats-filters select{
+  max-width:100%;
+}
+
 .stats-status{
   color:var(--muted);
   margin:8px 0;
+}
+
+#leagueTableWrap th,
+#leagueTableWrap td{
+  white-space:nowrap;
 }
 
 .video-center[hidden]{display:none}
@@ -393,6 +399,7 @@ footer{
 }
 
 @media(max-width:800px){
+
   .grid,.two{
     grid-template-columns:1fr;
   }
@@ -400,38 +407,46 @@ footer{
   .brand{font-size:21px}
 
   .hero{padding:24px 18px}
+
 }
 </style>
+
 </head>
 
 <body>
 
 <header>
+
   <div class="top">
 
     <a class="brand" href="#home">
+
       <img
         src="Photoroom_20261020_001711.png"
         alt="Swiss NHL League"
         style="width:150px;max-width:100%;height:auto;display:block;"
       >
+
     </a>
 
     <div class="actions">
+
       <a class="btn secondary" href="login.html">
         Login
       </a>
 
-      <a class="btn"
-         href="login.html?mode=register">
+      <a class="btn" href="login.html?mode=register">
         Registrieren
       </a>
+
     </div>
 
   </div>
+
 </header>
 
 <nav>
+
   <a href="#home">Home</a>
   <a href="#live">Live Center</a>
   <a href="#ligen">Ligen</a>
@@ -441,6 +456,7 @@ footer{
   <a href="#scorer">Statistiken</a>
   <a href="#news">News</a>
   <a href="#about">Über uns</a>
+
 </nav>
 
 <main id="home">
@@ -478,8 +494,13 @@ footer{
 <section class="section" id="live">
 
   <div class="heading">
+
     <h2>🔴 LIVE SCOREBOARD</h2>
-    <span class="tag">SWISS NHL LEAGUE</span>
+
+    <span class="tag">
+      SWISS NHL LEAGUE
+    </span>
+
   </div>
 
   <div class="score-strip" id="scoreboard">
@@ -508,9 +529,7 @@ footer{
 
       <h2>📺 Live-Streams & Replays</h2>
 
-      <span class="tag">
-        TWITCH
-      </span>
+      <span class="tag">TWITCH</span>
 
     </div>
 
@@ -582,8 +601,10 @@ footer{
   <section class="panel" id="tabellen">
 
     <div class="heading">
-
       <h2>📊 Tabellen</h2>
+    </div>
+
+    <div class="stats-filters">
 
       <select id="leagueSelect"
               aria-label="Liga auswählen">
@@ -594,19 +615,56 @@ footer{
 
       </select>
 
+      <select id="leagueSeason"
+              aria-label="Saison auswählen"
+              disabled>
+
+        <option value="">
+          Keine Saison verfügbar
+        </option>
+
+      </select>
+
+      <select id="leagueGroup"
+              aria-label="Gruppe auswählen"
+              disabled>
+
+        <option value="">
+          Keine Gruppe verfügbar
+        </option>
+
+      </select>
+
     </div>
 
-    <div class="table-wrap">
+    <p class="stats-status"
+       id="leagueStatus"
+       role="status"></p>
+
+    <div class="table-wrap"
+         id="leagueTableWrap"
+         hidden>
 
       <table>
 
         <thead>
 
           <tr>
+
             <th>#</th>
             <th>Club</th>
-            <th>Sp.</th>
-            <th>Pts.</th>
+            <th>GP</th>
+            <th>W</th>
+            <th>OTW</th>
+            <th>SOW</th>
+            <th>SOL</th>
+            <th>OTL</th>
+            <th>L</th>
+            <th>GF</th>
+            <th>GA</th>
+            <th>GDF</th>
+            <th>PTS</th>
+
           </tr>
 
         </thead>
@@ -630,13 +688,8 @@ footer{
       <select id="statsMode"
               aria-label="Spielform">
 
-        <option value="3vs3">
-          3vs3
-        </option>
-
-        <option value="6vs6">
-          6vs6
-        </option>
+        <option value="3vs3">3vs3</option>
+        <option value="6vs6">6vs6</option>
 
       </select>
 
@@ -720,9 +773,7 @@ footer{
 
     <h2>🛡️ Clubübersicht</h2>
 
-    <span class="tag">
-      SEASON 1
-    </span>
+    <span class="tag">SEASON 1</span>
 
   </div>
 
@@ -734,7 +785,9 @@ footer{
 <section class="section" id="news">
 
   <div class="heading">
+
     <h2>📰 Swiss NHL League News</h2>
+
   </div>
 
   <div class="panel" id="newsList">
@@ -768,13 +821,9 @@ footer{
 
 <footer>
 
-  <strong>
-    SWISS NHL LEAGUE
-  </strong>
+  <strong>SWISS NHL LEAGUE</strong>
 
-  <p>
-    NHL 27 · SEASON 1 · EST. 2022
-  </p>
+  <p>NHL 27 · SEASON 1 · EST. 2022</p>
 
 </footer>
 
@@ -820,23 +869,26 @@ footer{
 
 /*
   SWISS NHL LEAGUE
-  STAT.20E.2
+  STAT.21G
 
-  Offizielle Statistiken werden getrennt
-  von den bisherigen leeren Datenlisten
-  geladen.
-
-  Ausschliesslich lesender Zugriff
-  auf offizielle Statistikfunktionen.
+  Offizielle Ligatabellen und Statistiken.
+  Ausschliesslich lesende Zugriffe.
 */
 
 window.SNHL_DATA = {
+
   matches:[],
+
   streams:[],
+
   clubs:[],
+
   standings:[],
+
   players:[],
+
   news:[]
+
 };
 
 const $ = id => document.getElementById(id);
@@ -863,6 +915,10 @@ function empty(text){
 
 }
 
+/*
+  LIVE SCOREBOARD
+*/
+
 function renderScores(){
 
   const box=$("scoreboard");
@@ -888,10 +944,15 @@ function renderScores(){
     );
 
     const meta=el(
+
       "div",
+
       (m.group||"Swiss NHL League")+
+
       " · Gameday "+(m.gameday||"–"),
+
       "meta"
+
     );
 
     const teams=el(
@@ -912,7 +973,6 @@ function renderScores(){
           ?m.homeScore+" : "+m.awayScore
 
           :"– : –"
-
       ),
 
       el("span",m.away||"Gast")
@@ -944,6 +1004,10 @@ function renderScores(){
   });
 
 }
+
+/*
+  SPIELPLAN
+*/
 
 function renderSchedule(){
 
@@ -997,70 +1061,8 @@ function renderSchedule(){
 
 }
 
-function renderStandings(){
-
-  const box=$("standings");
-
-  box.replaceChildren();
-
-  const selected=$("leagueSelect").value;
-
-  const rows=SNHL_DATA.standings.filter(
-
-    r=>r.league===selected
-
-  );
-
-  if(!rows.length){
-
-    const tr=el("tr");
-
-    const td=el(
-      "td",
-      "Noch keine Tabelle verfügbar."
-    );
-
-    td.colSpan=4;
-
-    tr.appendChild(td);
-
-    box.appendChild(tr);
-
-    return;
-
-  }
-
-  rows.forEach((r,i)=>{
-
-    const tr=el("tr");
-
-    [
-
-      i+1,
-
-      r.club||"–",
-
-      r.played??0,
-
-      r.points??0
-
-    ].forEach(value=>{
-
-      tr.appendChild(
-        el("td",String(value))
-      );
-
-    });
-
-    box.appendChild(tr);
-
-  });
-
-}
-
 /*
-  OFFIZIELLE SPIELER-
-  UND TORHÜTERSTATISTIKEN
+  OFFIZIELLE DATEN
 */
 
 const officialStats={
@@ -1073,11 +1075,27 @@ const officialStats={
 
 };
 
+const officialLeague={
+
+  rows:[],
+
+  state:"loading"
+
+};
+
+let publicReadClient=null;
+
 const modeOf=value=>{
 
   const mode=String(
     value??""
   ).trim().toLowerCase();
+
+  if(mode==="1v1"||mode==="1vs1"){
+
+    return "1vs1";
+
+  }
 
   if(mode==="3v3"||mode==="3vs3"){
 
@@ -1095,17 +1113,24 @@ const modeOf=value=>{
 
 };
 
+const validGroup=value=>
+
+  ["A","B","C","D"].includes(value);
+
+
 function statsRow(box,values){
 
   const tr=el("tr");
 
-  values.forEach(v=>{
+  for(const v of values){
 
     tr.appendChild(
+
       el("td",String(v??"–"))
+
     );
 
-  });
+  }
 
   box.appendChild(tr);
 
@@ -1125,88 +1150,71 @@ function statsEmpty(box,columns,message){
 
 }
 
-function formatSV(value){
+function fillSelect(
 
-  if(
-    value===null||
-    value===""||
-    value===undefined
-  ){
+  select,
 
-    return "–";
+  values,
 
-  }
+  emptyLabel,
 
-  const n=Number(value);
+  labelOf=v=>v
 
-  if(
-    !Number.isFinite(n)||
-    n<0||
-    n>1
-  ){
-
-    return "–";
-
-  }
-
-  return new Intl.NumberFormat(
-
-    "de-CH",
-
-    {
-      style:"percent",
-      maximumFractionDigits:1
-    }
-
-  ).format(n);
-
-}
-
-function formatGAA(value){
-
-  if(
-    value===null||
-    value===""||
-    value===undefined
-  ){
-
-    return "–";
-
-  }
-
-  const n=Number(value);
-
-  return Number.isFinite(n)&&n>=0
-
-    ?n.toFixed(2)
-
-    :"–";
-
-}
-
-function renderStatsSeasons(){
-
-  const select=$("statsSeason");
+){
 
   const previous=select.value;
 
-  const mode=$("statsMode").value;
+  select.replaceChildren();
 
-  const seasons=[
+  if(!values.length){
+
+    const option=el(
+      "option",
+      emptyLabel
+    );
+
+    option.value="";
+
+    select.appendChild(option);
+
+    select.disabled=true;
+
+    return;
+
+  }
+
+  for(const value of values){
+
+    const option=el(
+      "option",
+      labelOf(value)
+    );
+
+    option.value=value;
+
+    select.appendChild(option);
+
+  }
+
+  select.disabled=false;
+
+  select.value=values.includes(previous)
+
+    ?previous
+
+    :values[0];
+
+}
+
+function seasonsOf(rows){
+
+  return [
 
     ...new Set(
 
-      [
-
-        ...officialStats.players,
-
-        ...officialStats.goalies
-
-      ]
+      rows
 
       .filter(r=>
-
-        modeOf(r.game_mode)===mode&&
 
         r.season!=null&&
 
@@ -1228,48 +1236,309 @@ function renderStatsSeasons(){
 
   );
 
-  select.replaceChildren();
+}
 
-  if(!seasons.length){
+/*
+  OFFIZIELLE LIGATABELLEN
+*/
 
-    const option=el(
+function leagueRowsForMode(){
 
-      "option",
+  return officialLeague.rows.filter(r=>
 
-      "Keine Saison verfügbar"
+    modeOf(r.game_mode)===$("leagueSelect").value
 
-    );
+    &&validGroup(r.group_code)
 
-    option.value="";
+  );
 
-    select.appendChild(option);
+}
 
-    select.disabled=true;
+function renderLeagueFilters(){
+
+  fillSelect(
+
+    $("leagueSeason"),
+
+    seasonsOf(leagueRowsForMode()),
+
+    "Keine Saison verfügbar"
+
+  );
+
+  renderLeagueGroups();
+
+}
+
+function renderLeagueGroups(){
+
+  const rows=leagueRowsForMode().filter(r=>
+
+    String(r.season)===$("leagueSeason").value
+
+  );
+
+  const groups=[
+
+    ...new Set(
+
+      rows.map(r=>r.group_code)
+
+    )
+
+  ].sort();
+
+  fillSelect(
+
+    $("leagueGroup"),
+
+    groups,
+
+    "Keine Gruppe verfügbar",
+
+    v=>"Gruppe "+v
+
+  );
+
+}
+
+function renderStandings(){
+
+  const box=$("standings");
+
+  const wrap=$("leagueTableWrap");
+
+  const status=$("leagueStatus");
+
+  box.replaceChildren();
+
+  wrap.hidden=true;
+
+  if(officialLeague.state==="loading"){
+
+    status.textContent=
+
+      "Offizielle Ligatabellen werden geladen.";
 
     return;
 
   }
 
-  for(const season of seasons){
+  if(officialLeague.state!=="ready"){
 
-    const option=el(
-      "option",
-      season
-    );
+    status.textContent=
 
-    option.value=season;
+      "Ligatabellen momentan nicht verfügbar.";
 
-    select.appendChild(option);
+    return;
 
   }
 
-  select.disabled=false;
+  const season=$("leagueSeason").value;
 
-  select.value=seasons.includes(previous)
+  const group=$("leagueGroup").value;
 
-    ?previous
+  const rows=leagueRowsForMode()
 
-    :seasons[0];
+    .filter(r=>
+
+      season!==""&&
+
+      group!==""&&
+
+      String(r.season)===season&&
+
+      r.group_code===group
+
+    )
+
+    .sort((a,b)=>
+
+      Number(a.platz)-Number(b.platz)||
+
+      String(a.club_name??"")
+
+        .localeCompare(
+          String(b.club_name??""),
+          "de"
+        )||
+
+      String(a.club_id??"")
+
+        .localeCompare(
+          String(b.club_id??"")
+        )
+
+    );
+
+  if(!rows.length){
+
+    status.textContent=
+
+      "Noch keine freigegebenen Ligatabellen verfügbar.";
+
+    return;
+
+  }
+
+  status.textContent="";
+
+  /*
+    Die sportliche Rangfolge wird
+    ausschliesslich vom Server geliefert.
+  */
+
+  for(const r of rows){
+
+    statsRow(
+
+      box,
+
+      [
+
+        r.platz,
+
+        r.club_name,
+
+        r.gp,
+
+        r.w,
+
+        r.otw,
+
+        r.sow,
+
+        r.sol,
+
+        r.otl,
+
+        r.l,
+
+        r.gf,
+
+        r.ga,
+
+        r.gdf,
+
+        r.pts
+
+      ]
+
+    );
+
+  }
+
+  wrap.hidden=false;
+
+}
+
+/*
+  SPIELER- UND TORHÜTERSTATISTIKEN
+*/
+
+function formatSV(value){
+
+  if(
+
+    value===null||
+
+    value===""||
+
+    value===undefined
+
+  ){
+
+    return "–";
+
+  }
+
+  const n=Number(value);
+
+  if(
+
+    !Number.isFinite(n)||
+
+    n<0||
+
+    n>1
+
+  ){
+
+    return "–";
+
+  }
+
+  return new Intl.NumberFormat(
+
+    "de-CH",
+
+    {
+
+      style:"percent",
+
+      maximumFractionDigits:1
+
+    }
+
+  ).format(n);
+
+}
+
+function formatGAA(value){
+
+  if(
+
+    value===null||
+
+    value===""||
+
+    value===undefined
+
+  ){
+
+    return "–";
+
+  }
+
+  const n=Number(value);
+
+  return Number.isFinite(n)&&n>=0
+
+    ?n.toFixed(2)
+
+    :"–";
+
+}
+
+function renderStatsSeasons(){
+
+  const mode=$("statsMode").value;
+
+  fillSelect(
+
+    $("statsSeason"),
+
+    seasonsOf(
+
+      [
+
+        ...officialStats.players,
+
+        ...officialStats.goalies
+
+      ]
+
+      .filter(r=>
+
+        modeOf(r.game_mode)===mode
+
+      )
+
+    ),
+
+    "Keine Saison verfügbar"
+
+  );
 
 }
 
@@ -1285,17 +1554,15 @@ function renderPlayers(){
 
   const status=$("statsStatus");
 
-  const state=officialStats.state;
+  if(officialStats.state!=="ready"){
 
-  if(state!=="ready"){
+    status.textContent=
 
-    const message=state==="loading"
+      officialStats.state==="loading"
 
       ?"Offizielle Statistiken werden geladen."
 
       :"Statistiken momentan nicht verfügbar.";
-
-    status.textContent=message;
 
     statsEmpty(p,6,"–");
 
@@ -1326,20 +1593,22 @@ function renderPlayers(){
     .sort((a,b)=>
 
       Number(b.points??0)-
+
       Number(a.points??0)||
 
       Number(b.goals??0)-
+
       Number(a.goals??0)||
 
       String(a.gamer_name??"")
 
-      .localeCompare(
+        .localeCompare(
 
-        String(b.gamer_name??""),
+          String(b.gamer_name??""),
 
-        "de"
+          "de"
 
-      )
+        )
 
     );
 
@@ -1353,13 +1622,13 @@ function renderPlayers(){
 
       String(a.gamer_name??"")
 
-      .localeCompare(
+        .localeCompare(
 
-        String(b.gamer_name??""),
+          String(b.gamer_name??""),
 
-        "de"
+          "de"
 
-      )
+        )
 
     );
 
@@ -1452,69 +1721,14 @@ function renderPlayers(){
 }
 
 /*
-  OFFIZIELLE SUPABASE-ABFRAGEN
-
-  Keine Testtabellen.
-  Keine Schreiboperationen.
-  Keine externen EA-Anfragen.
+  GESCHÜTZTE SUPABASE-SCHNITTSTELLE
 */
 
-async function readOfficialStats(client,rpc){
+function getPublicReadClient(){
 
-  const all=[];
+  if(!publicReadClient){
 
-  const size=200;
-
-  for(let page=0;page<50;page++){
-
-    const start=page*size;
-
-    const {data,error}=await client
-
-      .rpc(rpc)
-
-      .order("season")
-
-      .order("game_mode")
-
-      .order("gamer_name")
-
-      .order("club_name")
-
-      .range(start,start+size-1);
-
-    if(
-      error||
-      !Array.isArray(data)
-    ){
-
-      throw new Error(
-        "Statistikabfrage fehlgeschlagen."
-      );
-
-    }
-
-    all.push(...data);
-
-    if(data.length<size){
-
-      return all;
-
-    }
-
-  }
-
-  throw new Error(
-    "Statistikabfrage zu gross."
-  );
-
-}
-
-async function loadOfficialStats(){
-
-  try{
-
-    const readClient=
+    publicReadClient=
 
       window.supabase.createClient(
 
@@ -1540,23 +1754,165 @@ async function loadOfficialStats(){
 
       );
 
+  }
+
+  return publicReadClient;
+
+}
+
+async function readOfficialRows(
+
+  client,
+
+  rpc,
+
+  columns
+
+){
+
+  const all=[];
+
+  const size=200;
+
+  for(let page=0;page<50;page++){
+
+    const start=page*size;
+
+    let query=client.rpc(rpc);
+
+    for(const column of columns){
+
+      query=query.order(column);
+
+    }
+
+    const {data,error}=await query.range(
+
+      start,
+
+      start+size-1
+
+    );
+
+    if(error||!Array.isArray(data)){
+
+      throw new Error(
+
+        "Offizielle Abfrage fehlgeschlagen."
+
+      );
+
+    }
+
+    all.push(...data);
+
+    if(data.length<size){
+
+      return all;
+
+    }
+
+  }
+
+  throw new Error(
+
+    "Offizielle Abfrage zu gross."
+
+  );
+
+}
+
+/*
+  LIGATABELLEN LADEN
+*/
+
+async function loadOfficialLeague(){
+
+  try{
+
+    officialLeague.rows=
+
+      await readOfficialRows(
+
+        getPublicReadClient(),
+
+        "get_public_league_group_standings",
+
+        [
+
+          "season",
+
+          "game_mode",
+
+          "group_code",
+
+          "platz",
+
+          "club_id"
+
+        ]
+
+      );
+
+    officialLeague.state="ready";
+
+  }catch(error){
+
+    officialLeague.rows=[];
+
+    officialLeague.state="error";
+
+  }
+
+  renderLeagueFilters();
+
+  renderStandings();
+
+}
+
+/*
+  SPIELERSTATISTIKEN LADEN
+*/
+
+async function loadOfficialStats(){
+
+  try{
+
+    const client=getPublicReadClient();
+
+    const order=[
+
+      "season",
+
+      "game_mode",
+
+      "gamer_name",
+
+      "club_name"
+
+    ];
+
     const [players,goalies]=
 
       await Promise.all([
 
-        readOfficialStats(
+        readOfficialRows(
 
-          readClient,
+          client,
 
-          "get_public_player_stats"
+          "get_public_player_stats",
+
+          order
 
         ),
 
-        readOfficialStats(
+        readOfficialRows(
 
-          readClient,
+          client,
 
-          "get_public_goalie_stats"
+          "get_public_goalie_stats",
+
+          order
 
         )
 
@@ -1643,7 +1999,9 @@ function renderClubs(){
     box.appendChild(
 
       empty(
+
         "Noch keine Clubs veröffentlicht."
+
       )
 
     );
@@ -1682,9 +2040,7 @@ function renderClubs(){
 
     ){
 
-      const img=document.createElement(
-        "img"
-      );
+      const img=document.createElement("img");
 
       img.src=c.logo_url;
 
@@ -1713,8 +2069,11 @@ function renderClubs(){
     info.append(
 
       el(
+
         "strong",
+
         c.name||"Unbenannter Club"
+
       ),
 
       el(
@@ -1810,14 +2169,21 @@ function renderNews(){
     article.append(
 
       el(
+
         "h3",
+
         n.title||"News"
+
       ),
 
       el(
+
         "p",
+
         n.text||"",
+
         "muted"
+
       )
 
     );
@@ -1839,20 +2205,22 @@ function showStream(stream){
   box.replaceChildren();
 
   const channel=String(
+
     stream.channel||""
+
   ).replace(/[^a-zA-Z0-9_]/g,"");
 
   const vodId=String(
+
     stream.vodId||""
+
   ).replace(/[^0-9]/g,"");
 
   if(!channel&&!vodId){
 
     box.appendChild(
 
-      empty(
-        "Kein Twitch-Kanal hinterlegt."
-      )
+      empty("Kein Twitch-Kanal hinterlegt.")
 
     );
 
@@ -1865,7 +2233,9 @@ function showStream(stream){
     box.appendChild(
 
       empty(
+
         "Twitch benötigt eine veröffentlichte Website."
+
       )
 
     );
@@ -1874,9 +2244,7 @@ function showStream(stream){
 
   }
 
-  const iframe=document.createElement(
-    "iframe"
-  );
+  const iframe=document.createElement("iframe");
 
   iframe.title=stream.title||"Twitch";
 
@@ -1897,7 +2265,9 @@ function showStream(stream){
     source+
 
     "&parent="+encodeURIComponent(
+
       location.hostname
+
     )+
 
     "&autoplay=false";
@@ -1990,15 +2360,7 @@ function renderStreams(){
 
     button.onclick=()=>showStream(s);
 
-    card.append(
-
-      title,
-
-      status,
-
-      button
-
-    );
+    card.append(title,status,button);
 
     box.appendChild(card);
 
@@ -2029,6 +2391,34 @@ function renderAll(){
 }
 
 $("leagueSelect").addEventListener(
+
+  "change",
+
+  ()=>{
+
+    renderLeagueFilters();
+
+    renderStandings();
+
+  }
+
+);
+
+$("leagueSeason").addEventListener(
+
+  "change",
+
+  ()=>{
+
+    renderLeagueGroups();
+
+    renderStandings();
+
+  }
+
+);
+
+$("leagueGroup").addEventListener(
 
   "change",
 
@@ -2087,6 +2477,8 @@ window.addEventListener(
 );
 
 renderAll();
+
+loadOfficialLeague();
 
 loadOfficialStats();
 
