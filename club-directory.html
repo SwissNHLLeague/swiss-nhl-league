@@ -7,28 +7,13 @@
 <title>Clubs | Swiss NHL League</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7/css/flag-icons.min.css">
 <style>
-:root{
-  --bg:#07101d;
-  --panel:#10233a;
-  --blue:#1683ff;
-  --line:#294767;
-  --text:#f5f9ff;
-  --muted:#a2b8d1;
-}
+:root{--bg:#07101d;--panel:#10233a;--blue:#1683ff;--line:#294767;--text:#f5f9ff;--muted:#a2b8d1}
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font:15px Arial,Helvetica,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font:15px Arial,Helvetica,sans-serif}
 a{color:inherit;text-decoration:none}
-a:focus-visible,select:focus-visible{
-  outline:3px solid #8dc6ff;outline-offset:4px;
-}
+a:focus-visible,select:focus-visible{outline:3px solid #8dc6ff;outline-offset:4px}
 header{background:#0c1b2e;border-bottom:1px solid var(--line)}
-.header-inner{
-  max-width:1300px;margin:auto;padding:16px 20px;
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
-}
+.header-inner{max-width:1300px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:15px}
 .brand img{width:120px;max-width:100%;height:auto;display:block}
 nav{background:#06101c;border-bottom:1px solid var(--line)}
 .nav-inner{max-width:1300px;margin:auto;display:flex;overflow-x:auto}
@@ -39,28 +24,18 @@ h1{font-size:clamp(25px,5vw,38px);margin:0 0 20px;overflow-wrap:anywhere}
 h2{margin:0 0 16px}
 h3{margin:20px 0 10px}
 .muted{color:var(--muted)}
-.btn{
-  display:inline-block;padding:11px 16px;border:1px solid #387dbd;
-  background:#142f4d;border-radius:7px;font-weight:bold;
-}
+.btn{display:inline-block;padding:11px 16px;border:1px solid #387dbd;background:#142f4d;border-radius:7px;font-weight:bold}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.club-card{
-  padding:22px;background:linear-gradient(145deg,#152f4c,#0c1c30);
-  border:1px solid var(--line);border-radius:12px;
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;
-}
+.club-card{padding:22px;background:linear-gradient(145deg,#152f4c,#0c1c30);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px}
 .club-card:hover{border-color:var(--blue)}
-.club-logo{
-  width:110px;height:110px;display:flex;align-items:center;justify-content:center;
-  background:#14243a;border-radius:12px;overflow:hidden;color:var(--muted);font-size:12px;
-}
+.club-logo{width:110px;height:110px;display:flex;align-items:center;justify-content:center;background:#14243a;border-radius:12px;overflow:hidden;color:var(--muted);font-size:12px}
 .club-logo img{width:100%;height:100%;object-fit:contain}
 .country{display:flex;justify-content:center;align-items:center;gap:8px;color:var(--muted)}
 .country .fi{font-size:20px}
 .club-name{font-size:20px;font-weight:800;overflow-wrap:anywhere}
 .good{color:#70e6a0}
 .bad{color:#ff8b8b}
-.panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.panel{padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:20px;min-width:0}
 .club-header{display:flex;align-items:center;gap:24px}
 .club-header .country{justify-content:flex-start}
 .club-header .club-logo{flex-shrink:0}
@@ -72,62 +47,56 @@ th,td{padding:14px 10px;border-bottom:1px solid var(--line)}
 th{color:#9cc6f1;font-size:13px;white-space:nowrap}
 .stats-table td{white-space:nowrap}
 .stats-table th:last-child,.stats-table td:last-child{font-weight:800}
-.empty{
-  padding:22px;border:1px dashed #385b7d;background:#112640;
-  border-radius:8px;color:#b4c7dd;
-}
+.individual-table td:not(:first-child){white-space:nowrap}
+.individual-table td:first-child{min-width:110px;overflow-wrap:anywhere}
+.empty{padding:22px;border:1px dashed #385b7d;background:#112640;border-radius:8px;color:#b4c7dd}
 .filters{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:20px}
 .filter{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;gap:7px}
 .filter label{font-weight:bold;color:#9cc6f1;font-size:13px}
-select{
-  min-height:44px;width:100%;padding:10px;background:#0c1c30;color:var(--text);
-  border:1px solid var(--line);border-radius:7px;font:inherit;
-}
+select{min-height:44px;width:100%;padding:10px;background:#0c1c30;color:var(--text);border:1px solid var(--line);border-radius:7px;font:inherit}
 footer{padding:25px;text-align:center;color:var(--muted);border-top:1px solid var(--line)}
 @media(max-width:600px){
-  .grid{grid-template-columns:1fr}
-  .club-header{flex-direction:column;text-align:center}
-  .club-header .country{justify-content:center}
-  .panel{padding:16px}
+.grid{grid-template-columns:1fr}
+.club-header{flex-direction:column;text-align:center}
+.club-header .country{justify-content:center}
+.panel{padding:16px}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="header-inner">
-    <a class="brand" href="index.html">
-      <img src="Photoroom_20261020_001711.png" alt="Swiss NHL League">
-    </a>
-    <a class="btn" href="login.html">Login</a>
-  </div>
+<div class="header-inner">
+<a class="brand" href="index.html">
+<img src="Photoroom_20261020_001711.png" alt="Swiss NHL League">
+</a>
+<a class="btn" href="login.html">Login</a>
+</div>
 </header>
 <nav aria-label="Hauptnavigation">
-  <div class="nav-inner">
-    <a href="index.html">Home</a>
-    <a href="index.html#live">Live Center</a>
-    <a href="index.html#ligen">Ligen</a>
-    <a href="index.html#spiele">Spielplan</a>
-    <a href="index.html#tabellen">Tabellen</a>
-    <a href="club-directory.html" class="active" aria-current="page">Clubs</a>
-    <a href="index.html#scorer">Statistiken</a>
-    <a href="index.html#news">News</a>
-    <a href="index.html#about">Über uns</a>
-  </div>
+<div class="nav-inner">
+<a href="index.html">Home</a>
+<a href="index.html#live">Live Center</a>
+<a href="index.html#ligen">Ligen</a>
+<a href="index.html#spiele">Spielplan</a>
+<a href="index.html#tabellen">Tabellen</a>
+<a href="club-directory.html" class="active" aria-current="page">Clubs</a>
+<a href="index.html#scorer">Statistiken</a>
+<a href="index.html#news">News</a>
+<a href="index.html#about">Über uns</a>
+</div>
 </nav>
 <main id="content" aria-live="polite">
-  <h1>Clubs</h1>
-  <div class="empty">Clubdaten werden geladen.</div>
+<h1>Clubs</h1>
+<div class="empty">Clubdaten werden geladen.</div>
 </main>
 <footer>
-  SWISS NHL LEAGUE<br>
-  NHL 27 · EST. 2026
+SWISS NHL LEAGUE<br>
+NHL 27 · EST. 2026
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-
-/* STAT.19O – Clubverzeichnis, Kader und Clubstatistik */
-
+/* STAT.19Y – Clubprofile und individuelle Statistiken */
 const SUPABASE_URL="https://avvsnfgdmamhabcyngds.supabase.co";
 const SUPABASE_KEY="sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
 const content=document.getElementById("content");
@@ -135,59 +104,41 @@ const MODES=["1vs1","3vs3","6vs6"];
 const COLUMNS=["Gruppe","Rang","GP","W","OTW","OTL","L","GF","GA","GDF","PTS"];
 const FIELDS=["platz","gp","w","otw","otl","l","gf","ga","gdf","pts"];
 let client;
-
 function element(tag,text,className){
   const node=document.createElement(tag);
-  if(text!==undefined) node.textContent=text;
-  if(className) node.className=className;
+  if(text!==undefined)node.textContent=text;
+  if(className)node.className=className;
   return node;
 }
-
 function getClient(){
-  if(!client){
-    client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
-      auth:{
-        persistSession:false,
-        autoRefreshToken:false,
-        detectSessionInUrl:false,
-        storageKey:"snhl-public-club-directory"
-      }
-    });
-  }
+  if(!client)client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+    auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:"snhl-public-club-directory"}
+  });
   return client;
 }
-
 function validId(id){
-  return typeof id==="string" &&
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  return typeof id==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 }
-
 function countryName(code){
-  if(!/^[a-z]{2}$/i.test(code||"")) return "Land nicht angegeben";
-  try{
-    return new Intl.DisplayNames(["de"],{type:"region"}).of(code.toUpperCase());
-  }catch(error){
-    return code.toUpperCase();
-  }
+  if(!/^[a-z]{2}$/i.test(code||""))return "Land nicht angegeben";
+  try{return new Intl.DisplayNames(["de"],{type:"region"}).of(code.toUpperCase())}
+  catch(error){return code.toUpperCase()}
 }
-
 function countryElement(code){
   const box=element("div",undefined,"country");
   if(/^[a-z]{2}$/i.test(code||"")){
-    const flag=element("span");
-    flag.className="fi fi-"+code.toLowerCase();
+    const flag=element("span",undefined,"fi fi-"+code.toLowerCase());
     flag.setAttribute("aria-hidden","true");
     box.appendChild(flag);
   }
   box.appendChild(element("span",countryName(code)));
   return box;
 }
-
 function clubLogo(club){
   const box=element("div",undefined,"club-logo");
   try{
     const url=new URL(club.logo_url);
-    if(url.protocol!=="https:") throw new Error("Ungültiges Logo");
+    if(url.protocol!=="https:")throw new Error("Ungültiges Logo");
     const image=element("img");
     image.src=url.href;
     image.alt="Clublogo";
@@ -195,101 +146,79 @@ function clubLogo(club){
     image.referrerPolicy="no-referrer";
     image.onerror=()=>box.replaceChildren(element("span","Kein Logo"));
     box.appendChild(image);
-  }catch(error){
-    box.textContent="Kein Logo";
-  }
+  }catch(error){box.textContent="Kein Logo"}
   return box;
 }
-
 function integer(value){
-  if(typeof value!=="number" &&
-     !(typeof value==="string" && /^-?\d+$/.test(value))) return null;
+  if(typeof value!=="number"&&!(typeof value==="string"&&/^-?\d+$/.test(value)))return null;
   const n=Number(value);
   return Number.isSafeInteger(n)?n:null;
 }
-
 function playerCount(club){
   const count=integer(club.player_count);
-  if(count===null||count<0){
-    return element("div","Spieleranzahl nicht verfügbar","muted");
-  }
+  if(count===null||count<0)return element("div","Spieleranzahl nicht verfügbar","muted");
   return element("div",count+" aktive Spieler",count>=7?"good":"bad");
 }
-
 function backButton(){
   const link=element("a","Zurück zu allen Clubs","btn back");
   link.href="club-directory.html";
   return link;
 }
-
 function displayMessage(title,message,showBack=false){
   content.replaceChildren();
-  if(showBack) content.appendChild(backButton());
+  if(showBack)content.appendChild(backButton());
   content.append(element("h1",title),element("div",message,"empty"));
 }
-
 function renderClubCard(club){
   const card=element("a",undefined,"club-card");
   card.href="club-directory.html?club="+encodeURIComponent(club.club_id);
-  card.append(
-    clubLogo(club),
-    countryElement(club.country_code),
-    element("div",club.name||"Unbenannter Club","club-name"),
-    playerCount(club)
-  );
+  card.append(clubLogo(club),countryElement(club.country_code),
+    element("div",club.name||"Unbenannter Club","club-name"),playerCount(club));
   return card;
 }
-
 async function readDirectory(){
-  const all=[];
-  const pageSize=200;
+  const all=[],seen=new Set(),pageSize=200;
   for(let start=0;;start+=pageSize){
-    const {data,error}=await getClient()
-      .rpc("get_public_club_directory")
-      .order("name")
-      .order("club_id")
-      .range(start,start+pageSize-1);
-    if(error||!Array.isArray(data)) throw new Error("Clubabfrage fehlgeschlagen");
-    all.push(...data);
-    if(data.length<pageSize) return all;
+    const {data,error}=await getClient().rpc("get_public_club_directory")
+      .order("name").order("club_id").range(start,start+pageSize-1);
+    if(error||!Array.isArray(data))throw new Error("Clubabfrage fehlgeschlagen");
+    for(const club of data){
+      if(!club||!validId(club.club_id)||seen.has(club.club_id))throw new Error("Ungültige Clubdaten");
+      seen.add(club.club_id);
+      all.push(club);
+    }
+    if(data.length<pageSize)return all;
   }
 }
-
 async function loadDirectory(){
   document.title="Clubs | Swiss NHL League";
   const clubs=await readDirectory();
   content.replaceChildren(element("h1","Clubs"));
-  const published=clubs.filter(club=>club&&validId(club.club_id));
-  if(!published.length){
+  if(!clubs.length){
     content.appendChild(element("div","Noch keine offiziellen Clubs veröffentlicht.","empty"));
     return;
   }
   const grid=element("div",undefined,"grid");
-  published.forEach(club=>grid.appendChild(renderClubCard(club)));
+  clubs.forEach(club=>grid.appendChild(renderClubCard(club)));
   content.appendChild(grid);
 }
-
 function makeTable(columns,rows,message,className=""){
-  const wrap=element("div",undefined,"table-wrap");
-  const table=element("table",undefined,className);
-  const thead=element("thead");
-  const heading=element("tr");
+  const wrap=element("div",undefined,"table-wrap"),table=element("table",undefined,className);
+  const thead=element("thead"),heading=element("tr"),tbody=element("tbody");
   columns.forEach(label=>{
     const th=element("th",label);
     th.scope="col";
     heading.appendChild(th);
   });
   thead.appendChild(heading);
-  const tbody=element("tbody");
   if(rows.length){
     rows.forEach(cells=>{
       const tr=element("tr");
-      cells.forEach(value=>tr.appendChild(element("td",String(value))));
+      cells.forEach(value=>tr.appendChild(element("td",String(value??"–"))));
       tbody.appendChild(tr);
     });
   }else{
-    const tr=element("tr");
-    const td=element("td",message,"muted");
+    const tr=element("tr"),td=element("td",message,"muted");
     td.colSpan=columns.length;
     tr.appendChild(td);
     tbody.appendChild(tr);
@@ -298,239 +227,192 @@ function makeTable(columns,rows,message,className=""){
   wrap.appendChild(table);
   return wrap;
 }
-
 function renderRoster(club){
   document.title=(club.name||"Club")+" | Swiss NHL League";
   content.replaceChildren(backButton());
-
-  const header=element("section",undefined,"panel club-header");
-  const details=element("div");
-  details.append(
-    countryElement(club.country_code),
-    element("h1",club.name||"Club"),
-    playerCount(club)
-  );
+  const header=element("section",undefined,"panel club-header"),details=element("div");
+  details.append(countryElement(club.country_code),element("h1",club.name||"Club"),playerCount(club));
   header.append(clubLogo(club),details);
-
   const panel=element("section",undefined,"panel");
-  panel.append(
-    element("h2","Kader"),
-    makeTable(
-      ["Position","Nr.","Spielername"],
-      [],
-      "Noch keine verifizierten EA-Kaderdaten verfügbar."
-    )
-  );
-
+  panel.append(element("h2","Kader"),makeTable(["Position","Nr.","Spielername"],[],
+    "Noch keine verifizierten EA-Kaderdaten verfügbar."));
   const stats=element("section",undefined,"panel");
-  stats.append(
-    element("h2","Clubstatistik"),
-    element("div","Clubstatistik wird geladen.","empty")
-  );
-
+  stats.append(element("h2","Clubstatistik"),element("div","Statistiken werden geladen.","empty"));
   content.append(header,panel,stats);
   return stats;
 }
-
 function normalizeMode(value){
   const mode=String(value||"").trim().toLowerCase();
-  return ({
-    "1v1":"1vs1","1vs1":"1vs1",
-    "3v3":"3vs3","3vs3":"3vs3",
-    "6v6":"6vs6","6vs6":"6vs6"
-  })[mode]||null;
+  return ({"1v1":"1vs1","1vs1":"1vs1","3v3":"3vs3","3vs3":"3vs3","6v6":"6vs6","6vs6":"6vs6"})[mode]||null;
 }
-
+function validSeason(value){
+  return typeof value==="string"&&/^\d{4}\/(?:\d{2}|\d{4})$/.test(value);
+}
 function normalizeStat(row,id){
-  if(!row||row.club_id!==id||typeof row.season!=="string"||!row.season.trim()){
-    throw new Error("Ungültige Clubstatistik");
-  }
-  const mode=normalizeMode(row.game_mode);
-  const group=String(row.group_code||"").toUpperCase();
-  if(!MODES.includes(mode)||!["A","B","C","D"].includes(group)){
-    throw new Error("Ungültige Ligazuordnung");
-  }
-
+  if(!row||row.club_id!==id||!validSeason(row.season))throw new Error("Ungültige Clubstatistik");
+  const mode=normalizeMode(row.game_mode),group=String(row.group_code||"").toUpperCase();
+  if(!MODES.includes(mode)||!["A","B","C","D"].includes(group))throw new Error("Ungültige Ligazuordnung");
   const numbers={};
   FIELDS.forEach(key=>{
     const n=integer(row[key]);
-    if(n===null||(key!=="gdf"&&n<0)){
-      throw new Error("Ungültiger Statistikwert");
-    }
+    if(n===null||(key!=="gdf"&&n<0))throw new Error("Ungültiger Statistikwert");
     numbers[key]=n;
   });
-  if(numbers.platz<1 ||
-     numbers.gp!==numbers.w+numbers.otw+numbers.otl+numbers.l ||
-     numbers.pts!==3*numbers.w+2*numbers.otw+numbers.otl ||
-     numbers.gdf!==numbers.gf-numbers.ga){
-    throw new Error("Inkonsistente Ligastatistik");
-  }
-
-  return {
-    season:row.season,
-    seasonNumber:integer(row.season_number),
-    seasonLabel:typeof row.season_label==="string"&&row.season_label.trim()
-      ?row.season_label:row.season,
-    mode,
-    group,
-    ...numbers
-  };
+  if(numbers.platz<1||numbers.gp!==numbers.w+numbers.otw+numbers.otl+numbers.l||
+    numbers.pts!==3*numbers.w+2*numbers.otw+numbers.otl||
+    numbers.gdf!==numbers.gf-numbers.ga)throw new Error("Inkonsistente Ligastatistik");
+  return {season:row.season,seasonNumber:integer(row.season_number),
+    seasonLabel:typeof row.season_label==="string"&&row.season_label.trim()?row.season_label:row.season,
+    mode,group,...numbers};
 }
-
 async function readClubStatistics(id){
-  const all=[];
-  const pageSize=200;
+  const all=[],pageSize=200;
   for(let start=0;;start+=pageSize){
-    const {data,error}=await getClient()
-      .rpc("get_public_club_statistics",{p_club_id:id})
-      .order("season_number",{ascending:false})
-      .order("season")
-      .order("game_mode")
-      .order("group_code")
-      .range(start,start+pageSize-1);
-    if(error||!Array.isArray(data)) throw new Error("Statistikabfrage fehlgeschlagen");
+    const {data,error}=await getClient().rpc("get_public_club_statistics",{p_club_id:id})
+      .order("season_number",{ascending:false}).order("season").order("game_mode")
+      .order("group_code").range(start,start+pageSize-1);
+    if(error||!Array.isArray(data))throw new Error("Statistikabfrage fehlgeschlagen");
     all.push(...data.map(row=>normalizeStat(row,id)));
-    if(data.length<pageSize) return all;
+    if(data.length<pageSize)return all;
   }
 }
-
+function nonnegativeInteger(value){
+  const n=integer(value);
+  if(n===null||n<0)throw new Error("Ungültige Spielerstatistik");
+  return n;
+}
+function optionalDecimal(value,max=Infinity){
+  if(value===null||value===undefined)return null;
+  if(typeof value!=="number"&&!(typeof value==="string"&&/^\d+(?:\.\d+)?$/.test(value)))throw new Error("Ungültiger Dezimalwert");
+  const n=Number(value);
+  if(!Number.isFinite(n)||n<0||n>max)throw new Error("Ungültiger Dezimalwert");
+  return n;
+}
+function normalizeIndividual(row,goalie){
+  if(!row||typeof row.gamer_name!=="string"||!row.gamer_name.trim()||!validSeason(row.season))throw new Error("Ungültige Spielerstatistik");
+  const mode=normalizeMode(row.game_mode);
+  if(mode!=="3vs3"&&mode!=="6vs6")throw new Error("Ungültige Spielform");
+  const gp=nonnegativeInteger(row.games_played);
+  if(gp<1)throw new Error("Spielanzahl ungültig");
+  const base={name:row.gamer_name,season:row.season,mode,gp};
+  if(!goalie){
+    const goals=nonnegativeInteger(row.goals),assists=nonnegativeInteger(row.assists),points=nonnegativeInteger(row.points);
+    if(points!==goals+assists)throw new Error("Spielerpunkte ungültig");
+    return {...base,goals,assists,points};
+  }
+  const wins=nonnegativeInteger(row.wins),losses=nonnegativeInteger(row.losses),shutouts=nonnegativeInteger(row.shutouts);
+  if(wins+losses!==gp||shutouts>gp)throw new Error("Torhüterwerte ungültig");
+  return {...base,wins,losses,shutouts,sv:optionalDecimal(row.save_percentage,1),gaa:optionalDecimal(row.goals_against_average)};
+}
+function normalizeIndividualResponse(data,id){
+  if(!data||data.club_id!==id||
+    !["keine_statistiken","bereit"].includes(data.status)||
+    !Array.isArray(data.feldspieler)||!Array.isArray(data.torhueter))throw new Error("Ungültige Club-Spielerstatistik");
+  if(data.status==="keine_statistiken"&&(data.feldspieler.length||data.torhueter.length))throw new Error("Widersprüchlicher Statistikstatus");
+  return {players:data.feldspieler.map(row=>normalizeIndividual(row,false)),
+    goalies:data.torhueter.map(row=>normalizeIndividual(row,true))};
+}
+async function readIndividualStatistics(id){
+  const {data,error}=await getClient().rpc("get_public_club_player_statistics",{p_club_id:id});
+  if(error)throw new Error("Spielerstatistikabfrage fehlgeschlagen");
+  return normalizeIndividualResponse(data,id);
+}
 function selectField(label,id,options){
-  const field=element("div",undefined,"filter");
-  const caption=element("label",label);
+  const field=element("div",undefined,"filter"),caption=element("label",label),select=element("select");
   caption.htmlFor=id;
-  const select=element("select");
   select.id=id;
   options.forEach(option=>{
     const item=element("option",option.label);
     item.value=option.value;
     select.appendChild(item);
   });
+  select.value=options[0]?.value||"";
   field.append(caption,select);
   return {field,select};
 }
-
-function renderClubStatistics(panel,rows){
+function formatSV(value){
+  return value===null?"–":new Intl.NumberFormat("de-CH",{style:"percent",maximumFractionDigits:1}).format(value);
+}
+function formatGAA(value){return value===null?"–":value.toFixed(2)}
+function renderClubStatistics(panel,rows,individualData,clubError=false,individualError=false){
   panel.replaceChildren(element("h2","Clubstatistik"));
-
-  const seasons=[...new Map(rows.map(row=>[row.season,{
-    value:row.season,label:row.seasonLabel,number:row.seasonNumber
-  }])).values()].sort((a,b)=>
-    (b.number??-1)-(a.number??-1)||b.value.localeCompare(a.value)
-  );
-
-  const seasonField=selectField(
-    "Saison","club-stat-season",
-    seasons.length?seasons:[{value:"",label:"Noch keine Saison verfügbar"}]
-  );
-  seasonField.select.disabled=!seasons.length;
-
-  const modeField=selectField(
-    "Spielform","club-stat-mode",
-    MODES.map(mode=>({value:mode,label:mode}))
-  );
-
-  const filters=element("div",undefined,"filters");
-  filters.append(seasonField.field,modeField.field);
-
-  const results=element("div");
-  const individual=element("div");
-
-  panel.append(filters,results,individual);
-
-  function update(){
-    const season=seasonField.select.value;
-    const mode=modeField.select.value;
-    const selected=rows.filter(row=>row.season===season&&row.mode===mode)
-      .sort((a,b)=>a.group.localeCompare(b.group)||a.platz-b.platz);
-
-    results.replaceChildren(makeTable(
-      COLUMNS,
-      selected.map(row=>[row.group,...FIELDS.map(key=>row[key])]),
-      "Noch keine offiziellen Clubstatistiken für diese Auswahl verfügbar.",
-      "stats-table"
-    ));
-
-    individual.replaceChildren();
-    if(mode!=="1vs1" && MODES.includes(mode)){
-      individual.append(
-        element("h3","Feldspieler – "+mode),
-        makeTable(
-          ["Spieler","GP","G","A","PTS"],
-          [],
-          "Noch keine verifizierten EA-Feldspielerstatistiken verfügbar."
-        ),
-        element("h3","Torhüter – "+mode),
-        makeTable(
-          ["Spieler","GP","W","L","SV%","GAA","SO"],
-          [],
-          "Noch keine verifizierten EA-Torhüterstatistiken verfügbar."
-        )
-      );
-    }
+  const seasonsMap=new Map();
+  for(const row of [...individualData.players,...individualData.goalies]){
+    seasonsMap.set(row.season,{value:row.season,label:row.season,number:null});
   }
-
-  function chooseMode(){
-    const current=rows.filter(row=>row.season===seasonField.select.value);
-    const available=["6vs6","3vs3","1vs1"].find(mode=>
-      current.some(row=>row.mode===mode)
+  for(const row of rows){
+    seasonsMap.set(row.season,{value:row.season,label:row.seasonLabel+" – "+row.season,number:row.seasonNumber});
+  }
+  const seasons=[...seasonsMap.values()].sort((a,b)=>b.value.localeCompare(a.value)||(b.number??-1)-(a.number??-1));
+  const seasonField=selectField("Saison","club-stat-season",seasons.length?seasons:[{value:"",label:"Noch keine Saison verfügbar"}]);
+  seasonField.select.disabled=!seasons.length;
+  const modeField=selectField("Spielform","club-stat-mode",MODES.map(mode=>({value:mode,label:mode})));
+  const filters=element("div",undefined,"filters"),results=element("div"),individual=element("div");
+  filters.append(seasonField.field,modeField.field);
+  panel.append(filters,results,individual);
+  function update(){
+    const season=seasonField.select.value,mode=modeField.select.value;
+    const matches=row=>season!==""&&row.season===season&&row.mode===mode;
+    const selected=rows.filter(matches).sort((a,b)=>a.group.localeCompare(b.group)||a.platz-b.platz);
+    results.replaceChildren(clubError
+      ?element("div","Die Clubstatistik konnte momentan nicht geladen werden.","empty")
+      :makeTable(COLUMNS,selected.map(row=>[row.group,...FIELDS.map(key=>row[key])]),
+        "Noch keine offiziellen Clubstatistiken für diese Auswahl verfügbar.","stats-table"));
+    individual.replaceChildren();
+    if(mode!=="3vs3"&&mode!=="6vs6")return;
+    if(individualError){
+      individual.append(element("h3","Spielerstatistiken – "+mode),
+        element("div","Die Spielerstatistiken konnten momentan nicht geladen werden.","empty"));
+      return;
+    }
+    const players=individualData.players.filter(matches).sort((a,b)=>b.points-a.points||b.goals-a.goals||a.name.localeCompare(b.name,"de"));
+    const goalies=individualData.goalies.filter(matches).sort((a,b)=>a.name.localeCompare(b.name,"de"));
+    individual.append(
+      element("h3","Feldspieler – "+mode),
+      makeTable(["Spieler","GP","G","A","PTS"],players.map(r=>[r.name,r.gp,r.goals,r.assists,r.points]),
+        "Noch keine verifizierten EA-Feldspielerstatistiken verfügbar.","individual-table"),
+      element("h3","Torhüter – "+mode),
+      makeTable(["Spieler","GP","W","L","SV%","GAA","SO"],goalies.map(r=>[r.name,r.gp,r.wins,r.losses,formatSV(r.sv),formatGAA(r.gaa),r.shutouts]),
+        "Noch keine verifizierten EA-Torhüterstatistiken verfügbar.","individual-table")
     );
+  }
+  function chooseMode(){
+    const available=["6vs6","3vs3","1vs1"].find(mode=>
+      [...rows,...individualData.players,...individualData.goalies].some(row=>row.season===seasonField.select.value&&row.mode===mode));
     modeField.select.value=available||"6vs6";
   }
-
-  seasonField.select.addEventListener("change",()=>{
-    chooseMode();
-    update();
-  });
+  seasonField.select.addEventListener("change",()=>{chooseMode();update()});
   modeField.select.addEventListener("change",update);
-
   chooseMode();
   update();
 }
-
 async function loadClub(id){
   if(!validId(id)){
     displayMessage("Club","Dieser Club ist nicht verfügbar.",true);
     return;
   }
   id=id.toLowerCase();
-
-  const {data,error}=await getClient()
-    .rpc("get_public_club_roster",{p_club_id:id});
-
-  if(error) throw new Error("Kaderabfrage fehlgeschlagen");
-
-  if(!data||data.status!=="ea_daten_ausstehend"||
-     !data.club||data.club.club_id!==id){
+  const {data,error}=await getClient().rpc("get_public_club_roster",{p_club_id:id});
+  if(error)throw new Error("Kaderabfrage fehlgeschlagen");
+  if(!data||data.status!=="ea_daten_ausstehend"||!data.club||data.club.club_id!==id){
     displayMessage("Club","Dieser Club ist nicht verfügbar.",true);
     return;
   }
-
   const panel=renderRoster(data.club);
-  try{
-    const rows=await readClubStatistics(id);
-    renderClubStatistics(panel,rows);
-  }catch(error){
-    panel.replaceChildren(
-      element("h2","Clubstatistik"),
-      element("div","Die Clubstatistik konnte momentan nicht geladen werden.","empty")
-    );
-  }
+  const [clubResult,playerResult]=await Promise.allSettled([readClubStatistics(id),readIndividualStatistics(id)]);
+  const clubError=clubResult.status!=="fulfilled",individualError=playerResult.status!=="fulfilled";
+  renderClubStatistics(panel,clubError?[]:clubResult.value,
+    individualError?{players:[],goalies:[]}:playerResult.value,clubError,individualError);
 }
-
 async function start(){
   const params=new URLSearchParams(window.location.search);
   try{
-    if(params.has("club")) await loadClub(params.get("club"));
+    if(params.has("club"))await loadClub(params.get("club"));
     else await loadDirectory();
   }catch(error){
-    displayMessage(
-      "Clubs",
-      "Die Clubdaten konnten momentan nicht geladen werden.",
-      params.has("club")
-    );
+    displayMessage("Clubs","Die Clubdaten konnten momentan nicht geladen werden.",params.has("club"));
   }
 }
-
 start();
 </script>
 </body>
