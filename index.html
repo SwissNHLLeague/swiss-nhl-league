@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="de">
 <head>
@@ -16,34 +17,25 @@
  --text:#f5f9ff;
  --muted:#a2b8d1;
 }
-
 *{box-sizing:border-box}
-
 html{scroll-behavior:smooth}
-
 body{
  margin:0;
  background:var(--bg);
  color:var(--text);
  font:15px Arial,Helvetica,sans-serif;
 }
-
 a{color:inherit;text-decoration:none}
-
 button,select{font:inherit}
-
 button{cursor:pointer}
-
 button:focus-visible,a:focus-visible{
  outline:3px solid #8dc6ff;
  outline-offset:3px;
 }
-
 header{
  background:#0c1b2e;
  border-bottom:1px solid var(--line);
 }
-
 .top{
  max-width:1300px;
  margin:auto;
@@ -54,15 +46,12 @@ header{
  gap:15px;
  flex-wrap:wrap;
 }
-
 .brand{
  font-size:25px;
  font-weight:900;
  font-style:italic;
 }
-
 .brand span{color:var(--blue)}
-
 .brand small{
  display:block;
  font-size:10px;
@@ -72,9 +61,7 @@ header{
  margin-top:5px;
  color:var(--muted);
 }
-
 .actions{display:flex;gap:9px}
-
 .btn{
  border:1px solid #298aff;
  background:#086fe0;
@@ -83,12 +70,10 @@ header{
  border-radius:7px;
  font-weight:bold;
 }
-
 .btn.secondary{
  background:#142b47;
  border-color:#40658c;
 }
-
 nav{
  display:flex;
  overflow-x:auto;
@@ -96,24 +81,19 @@ nav{
  border-bottom:1px solid var(--line);
  padding:0 max(12px,calc((100vw - 1300px)/2));
 }
-
 nav a{
  padding:16px;
  white-space:nowrap;
  font-weight:bold;
  font-size:13px;
 }
-
 nav a:hover{background:#126bd0}
-
 main{
  max-width:1300px;
  margin:auto;
  padding:18px;
 }
-
 .section{margin-bottom:24px}
-
 .heading{
  display:flex;
  justify-content:space-between;
@@ -122,14 +102,11 @@ main{
  flex-wrap:wrap;
  margin-bottom:12px;
 }
-
 h1,h2,h3,p{margin-top:0}
 h1{font-size:clamp(27px,5vw,46px)}
 h2{font-size:21px;margin-bottom:0}
 h3{font-size:17px}
-
 .muted{color:var(--muted)}
-
 .panel{
  background:linear-gradient(145deg,#142b45,#0c1b2e);
  border:1px solid var(--line);
@@ -137,7 +114,6 @@ h3{font-size:17px}
  padding:18px;
  min-width:0;
 }
-
 .hero{
  background:linear-gradient(120deg,#102b4e,#091726);
  border:1px solid #2d5680;
@@ -145,33 +121,28 @@ h3{font-size:17px}
  padding:32px 25px;
  margin:15px 0 24px;
 }
-
 .eyebrow{
  color:#81bdff;
  font-weight:bold;
  letter-spacing:2px;
  font-size:12px;
 }
-
 .hero p{
  max-width:650px;
  color:#bfd1e8;
  line-height:1.7;
 }
-
 .hero-links{
  display:flex;
  gap:10px;
  flex-wrap:wrap;
 }
-
 .score-strip{
  display:flex;
  gap:12px;
  overflow-x:auto;
  padding-bottom:6px;
 }
-
 .score{
  flex:0 0 250px;
  background:#173351;
@@ -179,13 +150,11 @@ h3{font-size:17px}
  border-radius:10px;
  padding:16px;
 }
-
 .score .meta{
  font-size:12px;
  color:#a5c7eb;
  margin-bottom:12px;
 }
-
 .score .teams{
  display:flex;
  justify-content:space-between;
@@ -194,27 +163,22 @@ h3{font-size:17px}
  font-size:17px;
  font-weight:bold;
 }
-
 .score .status{
  font-size:12px;
  margin-top:12px;
  color:#c2d4e9;
 }
-
 .live{color:#ff7474;font-weight:bold}
-
 .grid{
  display:grid;
  grid-template-columns:repeat(3,minmax(0,1fr));
  gap:16px;
 }
-
 .two{
  display:grid;
  grid-template-columns:1.5fr 1fr;
  gap:16px;
 }
-
 .tag{
  display:inline-block;
  padding:5px 9px;
@@ -224,7 +188,6 @@ h3{font-size:17px}
  font-size:11px;
  font-weight:bold;
 }
-
 .stream-preview{
  background:#081320;
  border:1px solid #365b81;
@@ -238,23 +201,18 @@ h3{font-size:17px}
  text-align:center;
  padding:18px;
 }
-
 table{
  border-collapse:collapse;
  width:100%;
  font-size:13px;
 }
-
 th,td{
  padding:13px 9px;
  border-bottom:1px solid #29415b;
  text-align:left;
 }
-
 th{color:#9cc6f1}
-
 .table-wrap{overflow-x:auto}
-
 select{
  background:#183756;
  border:1px solid #47719b;
@@ -262,13 +220,11 @@ select{
  padding:9px;
  border-radius:6px;
 }
-
 .club-grid{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
  gap:12px;
 }
-
 .club{
  display:flex;
  align-items:center;
@@ -277,7 +233,6 @@ select{
  border-radius:9px;
  padding:14px;
 }
-
 .club-logo{
  width:55px;
  height:55px;
@@ -290,24 +245,19 @@ select{
  flex-shrink:0;
  overflow:hidden;
 }
-
 .club-logo img{
  width:100%;
  height:100%;
  object-fit:contain;
 }
-
 .club strong{display:block}
-
 .club small{
  color:#b7cce5;
  display:block;
  margin-top:5px;
 }
-
 .good{color:#70e6a0!important}
 .bad{color:#ff8b8b!important}
-
 .empty{
  padding:18px;
  color:#b4c7dd;
@@ -315,30 +265,23 @@ select{
  border:1px dashed #385b7d;
  border-radius:8px;
 }
-
 [hidden]{display:none!important}
-
 .stats-filters{
  display:flex;
  gap:8px;
  flex-wrap:wrap;
  margin-bottom:12px;
 }
-
 .stats-filters select{max-width:100%}
-
 .stats-status{
  color:var(--muted);
  margin:8px 0;
 }
-
 #leagueTableWrap th,
 #leagueTableWrap td{
  white-space:nowrap;
 }
-
 .video-center[hidden]{display:none}
-
 .video-center{
  position:fixed;
  inset:0;
@@ -347,12 +290,10 @@ select{
  overflow-y:auto;
  padding:20px;
 }
-
 .video-inner{
  max-width:1150px;
  margin:auto;
 }
-
 .video-top{
  display:flex;
  justify-content:space-between;
@@ -361,21 +302,18 @@ select{
  flex-wrap:wrap;
  margin-bottom:20px;
 }
-
 .player{
  background:black;
  border-radius:10px;
  overflow:hidden;
  margin-bottom:20px;
 }
-
 .player iframe{
  display:block;
  width:100%;
  aspect-ratio:16/9;
  border:0;
 }
-
 .video-item{
  padding:16px;
  background:#17314f;
@@ -383,14 +321,12 @@ select{
  border-radius:9px;
  margin-bottom:10px;
 }
-
 footer{
  border-top:1px solid var(--line);
  padding:30px 20px;
  text-align:center;
  color:#a2b8d1;
 }
-
 @media(max-width:800px){
  .grid,.two{
   grid-template-columns:1fr;
@@ -432,7 +368,7 @@ footer{
  <a href="#ligen">Ligen</a>
  <a href="#spiele">Spielplan</a>
  <a href="#tabellen">Tabellen</a>
- <a href="#clubs">Clubs</a>
+ <a href="club-directory.html">Clubs</a>
  <a href="#scorer">Statistiken</a>
  <a href="#news">News</a>
  <a href="#about">Über uns</a>
@@ -460,7 +396,6 @@ footer{
   <a class="btn" href="#live">
    Live Center
   </a>
-
   <a class="btn secondary" href="#ligen">
    Ligen entdecken
   </a>
@@ -476,17 +411,12 @@ footer{
  </div>
 
  <div class="score-strip" id="scoreboard">
-
   <div class="score">
-
    <div class="meta">LIVE CENTER</div>
-
    <div class="teams">
     <span>Spielstände werden geladen</span>
    </div>
-
   </div>
-
  </div>
 
 </section>
@@ -501,7 +431,6 @@ footer{
   </div>
 
   <div class="stream-preview">
-
    <strong>Swiss NHL League Video Center</strong>
 
    <p class="muted">
@@ -512,7 +441,6 @@ footer{
    <button class="btn" id="openStreams">
     Alle Spiele ansehen
    </button>
-
   </div>
 
  </section>
@@ -551,12 +479,10 @@ footer{
   </div>
 
   <div id="schedule">
-
    <div class="empty">
     Der offizielle Spielplan
     wird hier angezeigt.
    </div>
-
   </div>
 
  </section>
@@ -602,7 +528,6 @@ footer{
   <div class="table-wrap" id="leagueTableWrap" hidden>
 
    <table>
-
     <thead>
      <tr>
       <th>#</th>
@@ -622,7 +547,6 @@ footer{
     </thead>
 
     <tbody id="standings"></tbody>
-
    </table>
 
   </div>
@@ -659,7 +583,6 @@ footer{
   <div class="table-wrap">
 
    <table>
-
     <thead>
      <tr>
       <th>Spieler</th>
@@ -672,7 +595,6 @@ footer{
     </thead>
 
     <tbody id="playerStats"></tbody>
-
    </table>
 
   </div>
@@ -682,7 +604,6 @@ footer{
   <div class="table-wrap">
 
    <table>
-
     <thead>
      <tr>
       <th>Spieler</th>
@@ -697,7 +618,6 @@ footer{
     </thead>
 
     <tbody id="goalieStats"></tbody>
-
    </table>
 
   </div>
@@ -709,11 +629,8 @@ footer{
 <section class="section" id="clubs">
 
  <div class="heading">
-
   <h2>Clubübersicht</h2>
-
   <span class="tag" id="clubSeason" hidden></span>
-
  </div>
 
  <div class="club-grid" id="clubList"></div>
@@ -772,13 +689,11 @@ footer{
   <div class="video-top">
 
    <div>
-
     <p class="eyebrow">
      SWISS NHL LEAGUE
     </p>
 
     <h2>Live-Streams & Replays</h2>
-
    </div>
 
    <button class="btn secondary" id="closeStreams">
@@ -788,7 +703,6 @@ footer{
   </div>
 
   <div id="videoPlayer"></div>
-
   <div id="videoList"></div>
 
  </div>
@@ -801,26 +715,26 @@ footer{
 
 "use strict";
 
-/* STAT.21K.12
-   OEFFENTLICHE SAISONVERWALTUNG
-   SWISS NHL LEAGUE
+/*
+ STAT.21K.12
+ STAT.19M.02
+ SWISS NHL LEAGUE
+ OEFFENTLICHE SAISONVERWALTUNG
+ CLUBVERZEICHNIS-NAVIGATION
 */
 
 window.SNHL_DATA={
-
  matches:[],
  streams:[],
  clubs:[],
  standings:[],
  players:[],
  news:[]
-
 };
 
 const $=id=>document.getElementById(id);
 
 function el(tag,text,className){
-
  const node=document.createElement(tag);
 
  if(text!==undefined){
@@ -832,13 +746,10 @@ function el(tag,text,className){
  }
 
  return node;
-
 }
 
 function empty(text){
-
  return el("div",text,"empty");
-
 }
 
 /* LIVE SCOREBOARD */
@@ -846,17 +757,13 @@ function empty(text){
 function renderScores(){
 
  const box=$("scoreboard");
-
  box.replaceChildren();
 
  if(!SNHL_DATA.matches.length){
-
   box.appendChild(
    empty("Aktuell keine Spielstände verfügbar.")
   );
-
   return;
-
  }
 
  SNHL_DATA.matches.forEach(m=>{
@@ -873,18 +780,14 @@ function renderScores(){
   const teams=el("div",undefined,"teams");
 
   teams.append(
-
    el("span",m.home||"Heim"),
-
    el(
     "span",
     m.homeScore!=null&&m.awayScore!=null
      ?m.homeScore+" : "+m.awayScore
      :"– : –"
    ),
-
    el("span",m.away||"Gast")
-
   );
 
   const status=el(
@@ -899,11 +802,9 @@ function renderScores(){
   }
 
   card.append(meta,teams,status);
-
   box.appendChild(card);
 
  });
-
 }
 
 /* SPIELPLAN */
@@ -911,17 +812,13 @@ function renderScores(){
 function renderSchedule(){
 
  const box=$("schedule");
-
  box.replaceChildren();
 
  if(!SNHL_DATA.matches.length){
-
   box.appendChild(
    empty("Noch kein offizieller Spielplan verfügbar.")
   );
-
   return;
-
  }
 
  SNHL_DATA.matches.forEach(m=>{
@@ -929,13 +826,11 @@ function renderSchedule(){
   const card=el("div",undefined,"video-item");
 
   card.append(
-
    el(
     "strong",
     (m.home||"Heim")+" vs. "+
     (m.away||"Gast")
    ),
-
    el(
     "p",
     (m.group||"")+
@@ -943,37 +838,29 @@ function renderSchedule(){
     " · "+(m.status||"GEPLANT"),
     "muted"
    )
-
   );
 
   box.appendChild(card);
 
  });
-
 }
 
 /* OFFIZIELLE DATEN */
 
 const officialStats={
-
  players:[],
  goalies:[],
  state:"loading"
-
 };
 
 const officialLeague={
-
  rows:[],
  state:"loading"
-
 };
 
 const publicSeasons={
-
  rows:[],
  state:"loading"
-
 };
 
 let publicReadClient=null;
@@ -997,7 +884,6 @@ const modeOf=value=>{
  }
 
  return "";
-
 };
 
 const validGroup=value=>
@@ -1010,29 +896,23 @@ function statsRow(box,values){
  const tr=el("tr");
 
  for(const v of values){
-
   tr.appendChild(
    el("td",String(v??"–"))
   );
-
  }
 
  box.appendChild(tr);
-
 }
 
 function statsEmpty(box,columns,message){
 
  const tr=el("tr");
-
  const td=el("td",message);
 
  td.colSpan=columns;
 
  tr.appendChild(td);
-
  box.appendChild(tr);
-
 }
 
 function fillSelect(
@@ -1053,11 +933,9 @@ function fillSelect(
   option.value="";
 
   select.appendChild(option);
-
   select.disabled=true;
 
   return;
-
  }
 
  for(const value of values){
@@ -1067,7 +945,6 @@ function fillSelect(
   option.value=value;
 
   select.appendChild(option);
-
  }
 
  select.disabled=false;
@@ -1075,7 +952,6 @@ function fillSelect(
  select.value=values.includes(previous)
   ?previous
   :values[0];
-
 }
 
 /* OEFFENTLICHE SEASON-NUMMERIERUNG */
@@ -1087,7 +963,6 @@ function seasonLabel(value){
  );
 
  return row
-
   ?row.season_label+
    " – "+
    row.season+
@@ -1096,9 +971,7 @@ function seasonLabel(value){
      ?" (Archiv)"
      :" (Aktiv)"
    )
-
   :"";
-
 }
 
 function isPublicSeason(value){
@@ -1108,21 +981,16 @@ function isPublicSeason(value){
   publicSeasons.rows.some(
    r=>r.season===String(value)
   );
-
 }
 
 function renderSeasonBrand(){
 
  const active=publicSeasons.rows.find(
-
   r=>r.season_status==="active"
-
  );
 
  $("heroSeason").textContent=
-
   "SWISS NHL LEAGUE"+
-
   (
    active
     ?" · "+active.season_label.toUpperCase()
@@ -1132,33 +1000,26 @@ function renderSeasonBrand(){
  $("clubSeason").hidden=!active;
 
  $("clubSeason").textContent=
-
   active
    ?active.season_label.toUpperCase()
    :"";
 
  $("footerSeason").textContent=
-
   "NHL 27"+
-
   (
    active
     ?" · "+active.season_label.toUpperCase()
     :""
   )+
-
   " · EST. 2026";
 
  document.title=
-
   "Swiss NHL League"+
-
   (
    active
     ?" | "+active.season_label
     :""
   );
-
 }
 
 async function loadPublicSeasons(){
@@ -1166,89 +1027,61 @@ async function loadPublicSeasons(){
  try{
 
   const data=await readOfficialRows(
-
    getPublicReadClient(),
-
    "get_public_league_seasons",
-
    ["season_number","season"]
-
   );
 
   const seen=new Set();
-
   const rows=[];
 
   for(const r of data){
 
    const season=String(r.season??"");
-
    const number=Number(r.season_number);
 
    if(
-
     !/^\d{4}\/(?:\d{2}|\d{4})$/.test(season)||
-
     !Number.isSafeInteger(number)||
-
     number<1||
-
     !["active","completed"].includes(
      r.season_status
     )||
-
     typeof r.season_label!=="string"||
-
     !r.season_label.trim()||
-
     seen.has(season)
-
    ){
-
     continue;
-
    }
 
    seen.add(season);
 
    rows.push({
-
     ...r,
     season,
     season_number:number
-
    });
-
   }
 
   rows.sort((a,b)=>
-
    Number(b.season_status==="active")-
-
    Number(a.season_status==="active")||
-
    b.season_number-a.season_number
-
   );
 
   publicSeasons.rows=rows;
-
   publicSeasons.state="ready";
 
  }catch(error){
 
   publicSeasons.rows=[];
-
   publicSeasons.state="error";
 
  }
 
  renderSeasonBrand();
-
  renderLeagueFilters();
-
  renderStatsSeasons();
-
 }
 
 /* LIGATABELLEN */
@@ -1256,146 +1089,98 @@ async function loadPublicSeasons(){
 function leagueRowsForMode(){
 
  return officialLeague.rows.filter(
-
   r=>isPublicSeason(r.season)&&
-
   modeOf(r.game_mode)===$("leagueSelect").value&&
-
   validGroup(r.group_code)
-
  );
-
 }
 
 function renderLeagueFilters(){
 
  fillSelect(
-
   $("leagueSeason"),
-
   publicSeasons.rows.map(r=>r.season),
-
   "Keine Saison verfügbar",
-
   seasonLabel
-
  );
 
  renderLeagueGroups();
-
 }
 
 function renderLeagueGroups(){
 
  const rows=leagueRowsForMode().filter(
-
   r=>String(r.season)===$("leagueSeason").value
-
  );
 
  const groups=[
-
   ...new Set(
    rows.map(r=>r.group_code)
   )
-
  ].sort();
 
  fillSelect(
-
   $("leagueGroup"),
-
   groups,
-
   "Keine Gruppe verfügbar",
-
   v=>"Gruppe "+v
-
  );
-
 }
 
 function renderStandings(){
 
  const box=$("standings");
-
  const wrap=$("leagueTableWrap");
-
  const status=$("leagueStatus");
 
  box.replaceChildren();
-
  wrap.hidden=true;
 
  if(officialLeague.state==="loading"){
-
   status.textContent=
-
    "Offizielle Ligatabellen werden geladen.";
-
   return;
-
  }
 
  if(
-
   officialLeague.state!=="ready"||
-
   publicSeasons.state!=="ready"
-
  ){
-
   status.textContent=
-
    "Ligatabellen momentan nicht verfügbar.";
-
   return;
-
  }
 
  const season=$("leagueSeason").value;
-
  const group=$("leagueGroup").value;
 
  const rows=leagueRowsForMode()
 
   .filter(r=>
-
    season!==""&&
-
    group!==""&&
-
    String(r.season)===season&&
-
    r.group_code===group
-
   )
 
   .sort((a,b)=>
-
    Number(a.platz)-Number(b.platz)||
-
    String(a.club_name??"").localeCompare(
     String(b.club_name??""),
     "de"
    )||
-
    String(a.club_id??"").localeCompare(
     String(b.club_id??"")
    )
-
   );
 
  if(!rows.length){
 
   status.textContent=season
-
    ?"Noch keine Ligatabellen für diese Saison und Spielform verfügbar."
-
    :"Noch keine freigegebenen Ligatabellen verfügbar.";
 
   return;
-
  }
 
  status.textContent="";
@@ -1403,7 +1188,6 @@ function renderStandings(){
  for(const r of rows){
 
   statsRow(box,[
-
    r.platz,
    r.club_name,
    r.gp,
@@ -1417,13 +1201,10 @@ function renderStandings(){
    r.ga,
    r.gdf,
    r.pts
-
   ]);
-
  }
 
  wrap.hidden=false;
-
 }
 
 /* SPIELERSTATISTIKEN */
@@ -1435,30 +1216,22 @@ function formatSV(value){
   value===""||
   value===undefined
  ){
-
   return "–";
-
  }
 
  const n=Number(value);
 
  if(!Number.isFinite(n)||n<0||n>1){
-
   return "–";
-
  }
 
  return new Intl.NumberFormat(
-
   "de-CH",
-
   {
    style:"percent",
    maximumFractionDigits:1
   }
-
  ).format(n);
-
 }
 
 function formatGAA(value){
@@ -1468,85 +1241,59 @@ function formatGAA(value){
   value===""||
   value===undefined
  ){
-
   return "–";
-
  }
 
  const n=Number(value);
 
  return Number.isFinite(n)&&n>=0
-
   ?n.toFixed(2)
-
   :"–";
-
 }
 
 function renderStatsSeasons(){
 
  fillSelect(
-
   $("statsSeason"),
-
   publicSeasons.rows.map(r=>r.season),
-
   "Keine Saison verfügbar",
-
   seasonLabel
-
  );
-
 }
 
 function renderPlayers(){
 
  const p=$("playerStats");
-
  const g=$("goalieStats");
 
  p.replaceChildren();
-
  g.replaceChildren();
 
  const status=$("statsStatus");
 
  if(
-
   officialStats.state!=="ready"||
-
   publicSeasons.state!=="ready"
-
  ){
 
   status.textContent=
-
    officialStats.state==="loading"
-
     ?"Offizielle Statistiken werden geladen."
-
     :"Statistiken momentan nicht verfügbar.";
 
   statsEmpty(p,6,"–");
-
   statsEmpty(g,8,"–");
 
   return;
-
  }
 
  const mode=$("statsMode").value;
-
  const season=$("statsSeason").value;
 
  const match=r=>
-
   isPublicSeason(r.season)&&
-
   modeOf(r.game_mode)===mode&&
-
   String(r.season)===season&&
-
   season!=="";
 
  const players=officialStats.players
@@ -1554,19 +1301,12 @@ function renderPlayers(){
   .filter(match)
 
   .sort((a,b)=>
-
    Number(b.points??0)-Number(a.points??0)||
-
    Number(b.goals??0)-Number(a.goals??0)||
-
    String(a.gamer_name??"").localeCompare(
-
     String(b.gamer_name??""),
-
     "de"
-
    )
-
   );
 
  const goalies=officialStats.goalies
@@ -1574,15 +1314,10 @@ function renderPlayers(){
   .filter(match)
 
   .sort((a,b)=>
-
    String(a.gamer_name??"").localeCompare(
-
     String(b.gamer_name??""),
-
     "de"
-
    )
-
   );
 
  status.textContent="";
@@ -1590,50 +1325,36 @@ function renderPlayers(){
  if(!players.length){
 
   statsEmpty(
-
    p,
-
    6,
-
    "Noch keine offiziellen Spielerstatistiken verfügbar."
-
   );
-
  }
 
  for(const r of players){
 
   statsRow(p,[
-
    r.gamer_name,
    r.club_name,
    r.games_played,
    r.goals,
    r.assists,
    r.points
-
   ]);
-
  }
 
  if(!goalies.length){
 
   statsEmpty(
-
    g,
-
    8,
-
    "Noch keine offiziellen Torhüterstatistiken verfügbar."
-
   );
-
  }
 
  for(const r of goalies){
 
   statsRow(g,[
-
    r.gamer_name,
    r.club_name,
    r.games_played,
@@ -1642,11 +1363,8 @@ function renderPlayers(){
    formatSV(r.save_percentage),
    formatGAA(r.goals_against_average),
    r.shutouts
-
   ]);
-
  }
-
 }
 
 /* SUPABASE */
@@ -1662,41 +1380,26 @@ function getPublicReadClient(){
    "sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt",
 
    {
-
     auth:{
-
      persistSession:false,
-
      autoRefreshToken:false,
-
      detectSessionInUrl:false,
-
      storageKey:"snhl-public-stats"
-
     }
-
    }
-
   );
-
  }
 
  return publicReadClient;
-
 }
 
 async function readOfficialRows(
-
  client,
-
  rpc,
-
  columns
-
 ){
 
  const all=[];
-
  const size=200;
 
  for(let page=0;page<50;page++){
@@ -1706,17 +1409,12 @@ async function readOfficialRows(
   let query=client.rpc(rpc);
 
   for(const column of columns){
-
    query=query.order(column);
-
   }
 
   const {data,error}=await query.range(
-
    start,
-
    start+size-1
-
   );
 
   if(error||!Array.isArray(data)){
@@ -1724,25 +1422,18 @@ async function readOfficialRows(
    throw new Error(
     "Offizielle Abfrage fehlgeschlagen."
    );
-
   }
 
   all.push(...data);
 
   if(data.length<size){
-
    return all;
-
   }
-
  }
 
  throw new Error(
-
   "Offizielle Abfrage zu gross."
-
  );
-
 }
 
 async function loadOfficialLeague(){
@@ -1750,21 +1441,15 @@ async function loadOfficialLeague(){
  try{
 
   officialLeague.rows=await readOfficialRows(
-
    getPublicReadClient(),
-
    "get_public_league_group_standings",
-
    [
-
     "season",
     "game_mode",
     "group_code",
     "platz",
     "club_id"
-
    ]
-
   );
 
   officialLeague.state="ready";
@@ -1772,15 +1457,12 @@ async function loadOfficialLeague(){
  }catch(error){
 
   officialLeague.rows=[];
-
   officialLeague.state="error";
 
  }
 
  renderLeagueFilters();
-
  renderStandings();
-
 }
 
 async function loadOfficialStats(){
@@ -1790,58 +1472,41 @@ async function loadOfficialStats(){
   const client=getPublicReadClient();
 
   const order=[
-
    "season",
    "game_mode",
    "gamer_name",
    "club_name"
-
   ];
 
   const [players,goalies]=await Promise.all([
 
    readOfficialRows(
-
     client,
-
     "get_public_player_stats",
-
     order
-
    ),
 
    readOfficialRows(
-
     client,
-
     "get_public_goalie_stats",
-
     order
-
    )
-
   ]);
 
   officialStats.players=players;
-
   officialStats.goalies=goalies;
-
   officialStats.state="ready";
 
  }catch(error){
 
   officialStats.players=[];
-
   officialStats.goalies=[];
-
   officialStats.state="error";
 
  }
 
  renderStatsSeasons();
-
  renderPlayers();
-
 }
 
 /* CLUBUEBERSICHT */
@@ -1849,65 +1514,48 @@ async function loadOfficialStats(){
 function countryName(code){
 
  if(!code){
-
   return "Land nicht angegeben";
-
  }
 
  try{
 
   return new Intl.DisplayNames(
-
    ["de"],
-
    {type:"region"}
-
   ).of(code.toUpperCase());
 
  }catch(error){
-
   return code;
-
  }
-
 }
 
 function flag(code){
 
  if(!/^[A-Za-z]{2}$/.test(code||"")){
-
   return "";
-
  }
 
  return [...code.toUpperCase()]
 
   .map(c=>String.fromCodePoint(
-
    127397+c.charCodeAt(0)
-
   ))
 
   .join("");
-
 }
 
 function renderClubs(){
 
  const box=$("clubList");
-
  box.replaceChildren();
 
  if(!SNHL_DATA.clubs.length){
 
   box.appendChild(
-
    empty("Noch keine Clubs veröffentlicht.")
-
   );
 
   return;
-
  }
 
  SNHL_DATA.clubs.forEach(c=>{
@@ -1917,35 +1565,25 @@ function renderClubs(){
   const logo=el("div",undefined,"club-logo");
 
   if(
-
    c.logo_url&&
-
    /^https:\/\//i.test(c.logo_url)
-
   ){
 
    const img=document.createElement("img");
 
    img.src=c.logo_url;
-
    img.alt="Clublogo";
 
    img.onerror=()=>{
-
     logo.replaceChildren(
-
      el("span","CLUB")
-
     );
-
    };
 
    logo.appendChild(img);
 
   }else{
-
    logo.textContent="CLUB";
-
   }
 
   const info=el("div");
@@ -1953,59 +1591,40 @@ function renderClubs(){
   info.append(
 
    el(
-
     "strong",
-
     c.name||"Unbenannter Club"
-
    ),
 
    el(
-
     "small",
-
     flag(c.country_code)+" "+
-
     countryName(c.country_code)
-
    )
-
   );
 
   const count=Number(c.player_count)||0;
 
   const countLabel=el(
-
    "small",
-
    count+" aktive Spieler",
-
    count>=7?"good":"bad"
-
   );
 
   info.appendChild(countLabel);
 
   const status=el(
-
    "small",
-
    c.officially_confirmed
-
     ?"Offiziell bestätigt"
-
     :"Angemeldet"
-
   );
 
   info.appendChild(status);
 
   card.append(logo,info);
-
   box.appendChild(card);
 
  });
-
 }
 
 /* NEWS */
@@ -2013,53 +1632,37 @@ function renderClubs(){
 function renderNews(){
 
  const box=$("newsList");
-
  box.replaceChildren();
 
  if(!SNHL_DATA.news.length){
 
   box.appendChild(
-
    el(
-
     "p",
-
     "Noch keine offiziellen News.",
-
     "muted"
-
    )
-
   );
 
   return;
-
  }
 
  SNHL_DATA.news.forEach(n=>{
 
   const article=el(
-
    "article",
-
    undefined,
-
    "video-item"
-
   );
 
   article.append(
-
    el("h3",n.title||"News"),
-
    el("p",n.text||"","muted")
-
   );
 
   box.appendChild(article);
 
  });
-
 }
 
 /* TWITCH VIDEO CENTER */
@@ -2071,77 +1674,55 @@ function showStream(stream){
  box.replaceChildren();
 
  const channel=String(stream.channel||"")
-
   .replace(/[^a-zA-Z0-9_]/g,"");
 
  const vodId=String(stream.vodId||"")
-
   .replace(/[^0-9]/g,"");
 
  if(!channel&&!vodId){
 
   box.appendChild(
-
    empty("Kein Twitch-Kanal hinterlegt.")
-
   );
 
   return;
-
  }
 
  if(!location.hostname){
 
   box.appendChild(
-
    empty(
-
     "Twitch benötigt eine veröffentlichte Website."
-
    )
-
   );
 
   return;
-
  }
 
  const iframe=document.createElement("iframe");
 
  iframe.title=stream.title||"Twitch";
-
  iframe.allow="autoplay; fullscreen";
-
  iframe.allowFullscreen=true;
 
  const source=vodId
-
   ?"video=v"+encodeURIComponent(vodId)
-
   :"channel="+encodeURIComponent(channel);
 
  iframe.src=
-
   "https://player.twitch.tv/?"+
-
   source+
-
   "&parent="+encodeURIComponent(location.hostname)+
-
   "&autoplay=false";
 
  const player=el("div",undefined,"player");
 
  player.appendChild(iframe);
-
  box.appendChild(player);
 
  box.scrollIntoView({
-
   behavior:"smooth"
-
  });
-
 }
 
 function renderStreams(){
@@ -2153,69 +1734,46 @@ function renderStreams(){
  if(!SNHL_DATA.streams.length){
 
   box.appendChild(
-
    empty(
-
     "Aktuell keine offiziellen Twitch-Streams "+
-
     "oder Replays verfügbar."
-
    )
-
   );
 
   return;
-
  }
 
  SNHL_DATA.streams.forEach(s=>{
 
   const card=el(
-
    "article",
-
    undefined,
-
    "video-item"
-
   );
 
   const title=el(
-
    "h3",
-
    s.title||"Swiss NHL League Match"
-
   );
 
   const status=el(
-
    "p",
-
    s.vodId?"REPLAY":(s.status||"LIVE"),
-
    "muted"
-
   );
 
   const button=el(
-
    "button",
-
    "Gross ansehen",
-
    "btn"
-
   );
 
   button.onclick=()=>showStream(s);
 
   card.append(title,status,button);
-
   box.appendChild(card);
 
  });
-
 }
 
 /* WEBSITE INITIALISIEREN */
@@ -2223,77 +1781,46 @@ function renderStreams(){
 function renderAll(){
 
  renderScores();
-
  renderSchedule();
-
  renderStandings();
-
  renderPlayers();
-
  renderClubs();
-
  renderNews();
-
  renderStreams();
-
 }
 
 $("leagueSelect").addEventListener(
-
  "change",
-
  ()=>{
-
   renderLeagueFilters();
-
   renderStandings();
-
  }
-
 );
 
 $("leagueSeason").addEventListener(
-
  "change",
-
  ()=>{
-
   renderLeagueGroups();
-
   renderStandings();
-
  }
-
 );
 
 $("leagueGroup").addEventListener(
-
  "change",
-
  renderStandings
-
 );
 
 $("statsMode").addEventListener(
-
  "change",
-
  ()=>{
-
   renderStatsSeasons();
-
   renderPlayers();
-
  }
-
 );
 
 $("statsSeason").addEventListener(
-
  "change",
-
  renderPlayers
-
 );
 
 $("openStreams").onclick=()=>{
@@ -2301,8 +1828,6 @@ $("openStreams").onclick=()=>{
  $("videoCenter").hidden=false;
 
  document.body.style.overflow="hidden";
-
- renderStreams();
 
 };
 
@@ -2317,11 +1842,8 @@ $("closeStreams").onclick=()=>{
 };
 
 window.addEventListener(
-
  "snhl:data-updated",
-
  renderAll
-
 );
 
 renderAll();
@@ -2335,16 +1857,15 @@ loadPublicSeasons().then(
   loadOfficialStats()
 
  ])
-
 );
 
-/* ENDE STAT.21K.12 */
+/* ENDE STAT.19M.02 */
 
 </script>
 
 <script src="language.js"></script>
-
 <script src="translations-world.js"></script>
 
 </body>
 </html>
+
