@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07101d">
 <title>Swiss NHL League</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7/css/flag-icons.min.css">
 <style>
 :root{--bg:#07101d;--panel:#10233a;--panel2:#162f4c;--blue:#1683ff;--line:#294767;--text:#f5f9ff;--muted:#a2b8d1;}
 *{box-sizing:border-box}
@@ -57,7 +58,10 @@ select{background:#183756;border:1px solid #47719b;color:white;padding:9px;borde
 .club{display:flex;align-items:center;gap:12px;background:#193552;border-radius:9px;padding:14px;}
 .club-logo{width:55px;height:55px;background:#284c72;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;overflow:hidden;}
 .club-logo img{width:100%;height:100%;object-fit:contain;}
-.club strong{display:block}
+.club strong{display:block;overflow-wrap:anywhere}
+.club:hover{outline:1px solid var(--blue)}
+.club-country{display:flex!important;align-items:center;gap:7px}
+.club-country .fi{font-size:17px;flex-shrink:0}
 .club small{color:#b7cce5;display:block;margin-top:5px;}
 .good{color:#70e6a0!important}
 .bad{color:#ff8b8b!important}
@@ -251,6 +255,7 @@ footer{border-top:1px solid var(--line);padding:30px 20px;text-align:center;colo
   <div class="heading">
     <h2>Clubübersicht</h2>
     <span class="tag" id="clubSeason" hidden></span>
+    <a class="btn secondary" href="club-directory.html">Alle Clubs</a>
   </div>
   <div class="club-grid" id="clubList"></div>
 </section>
@@ -302,7 +307,7 @@ footer{border-top:1px solid var(--line);padding:30px 20px;text-align:center;colo
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 "use strict";
-/* STAT.19P – öffentliche Ligatabellen ohne Shootouts, Clubnavigation und Streams */
+/* STAT.19S – Ligatabellen V2 und geschuetztes Clubverzeichnis */
 window.SNHL_DATA = {
   matches:[],
   streams:[],
@@ -391,6 +396,7 @@ function renderSchedule(){
 const officialStats={players:[],goalies:[],state:"loading"};
 const officialLeague={rows:[],state:"loading"};
 const publicSeasons={rows:[],state:"loading"};
+const publicClubs={rows:[],state:"loading"};
 let publicReadClient=null;
 const modeOf=value=>{
   const mode=String(value??"").trim().toLowerCase();
@@ -501,11 +507,6 @@ function validStanding(row){
     if(n===null||(key!=="gdf"&&n<0))return false;
     numbers[key]=n;
   }
-  // Alte Shootout-Felder bleiben intern erhalten. Keine Umdeutung.
-  for(const key of ["sow","sol"]){
-    if(Object.prototype.hasOwnProperty.call(row,key)&&
-       statInteger(row[key])!==0)return false;
-  }
   const n=numbers;
   return n.platz>=1&&
     n.gp===n.w+n.otw+n.otl+n.l&&
@@ -612,7 +613,7 @@ async function readOfficialRows(client,rpc,columns){
 async function loadOfficialLeague(){
   try{
     officialLeague.rows=await readOfficialRows(
-      getPublicReadClient(),"get_public_league_group_standings",
+      getPublicReadClient(),"get_public_league_group_standings_v2",
       ["season","game_mode","group_code","platz","club_id"]
     );
     officialLeague.state="ready";
@@ -642,75 +643,103 @@ async function loadOfficialStats(){
   renderStatsSeasons();
   renderPlayers();
 }
+function validClubId(value){
+  return typeof value==="string"&&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
 function countryName(code){
-  if(!code)return "Land nicht angegeben";
+  if(!/^[a-z]{2}$/i.test(code||""))return "Land nicht angegeben";
   try{
-    return new Intl.DisplayNames(
-      ["de"],{type:"region"}
-    ).of(code.toUpperCase());
-  }catch(e){
-    return code;
+    return new Intl.DisplayNames(["de"],{type:"region"}).of(code.toUpperCase());
+  }catch(error){
+    return code.toUpperCase();
   }
 }
-function flag(code){
-  if(!/^[A-Za-z]{2}$/.test(code||"")){
-    return "";
+function clubCountry(code){
+  const node=el("small",undefined,"club-country");
+  if(/^[a-z]{2}$/i.test(code||"")){
+    const flag=el("span",undefined,"fi fi-"+code.toLowerCase());
+    flag.setAttribute("aria-hidden","true");
+    node.appendChild(flag);
   }
-  return [...code.toUpperCase()]
-    .map(c=>String.fromCodePoint(
-      127397+c.charCodeAt(0)
-    )).join("");
+  node.appendChild(el("span",countryName(code)));
+  return node;
 }
 function renderClubs(){
   const box=$("clubList");
   box.replaceChildren();
-  if(!SNHL_DATA.clubs.length){
-    box.appendChild(
-      empty("Noch keine Clubs veröffentlicht.")
-    );
+  if(publicClubs.state==="loading"){
+    box.appendChild(empty("Offizielle Clubdaten werden geladen."));
     return;
   }
-  SNHL_DATA.clubs.forEach(c=>{
-    const card=el("article",undefined,"club");
+  if(publicClubs.state!=="ready"){
+    box.appendChild(empty("Die Clubdaten sind momentan nicht verfügbar."));
+    return;
+  }
+  if(!publicClubs.rows.length){
+    box.appendChild(empty("Noch keine Clubs veröffentlicht."));
+    return;
+  }
+  publicClubs.rows.forEach(c=>{
+    const card=el("a",undefined,"club");
+    card.href="club-directory.html?club="+encodeURIComponent(c.club_id);
     const logo=el("div",undefined,"club-logo");
-    if(c.logo_url &&
-       /^https:\/\//i.test(c.logo_url)){
+    try{
+      const url=new URL(c.logo_url);
+      if(url.protocol!=="https:")throw new Error("Ungültiges Logo");
       const img=document.createElement("img");
-      img.src=c.logo_url;
+      img.src=url.href;
       img.alt="Clublogo";
-      img.onerror=()=>{
-        logo.replaceChildren(el("span","CLUB"));
-      };
+      img.loading="lazy";
+      img.referrerPolicy="no-referrer";
+      img.onerror=()=>logo.replaceChildren(el("span","CLUB"));
       logo.appendChild(img);
-    }else{
+    }catch(error){
       logo.textContent="CLUB";
     }
     const info=el("div");
     info.append(
-      el("strong",c.name||"Unbenannter Club"),
-      el(
-        "small",
-        flag(c.country_code)+" "+
-        countryName(c.country_code)
-      )
+      clubCountry(c.country_code),
+      el("strong",c.name||"Unbenannter Club")
     );
-    const count=Number(c.player_count)||0;
-    const countLabel=el(
-      "small",
-      count+" aktive Spieler",
-      count>=7?"good":"bad"
+    const count=statInteger(c.player_count);
+    info.appendChild(
+      count===null||count<0
+        ?el("small","Spieleranzahl nicht verfügbar","muted")
+        :el("small",count+" aktive Spieler",count>=7?"good":"bad")
     );
-    info.appendChild(countLabel);
-    const status=el(
-      "small",
-      c.officially_confirmed
-        ?"Offiziell bestätigt"
-        :"Angemeldet"
-    );
-    info.appendChild(status);
     card.append(logo,info);
     box.appendChild(card);
   });
+}
+async function loadPublicClubs(){
+  try{
+    const rows=[];
+    const seen=new Set();
+    const pageSize=200;
+    for(let start=0;;start+=pageSize){
+      const {data,error}=await getPublicReadClient()
+        .rpc("get_public_club_directory")
+        .order("name")
+        .order("club_id")
+        .range(start,start+pageSize-1);
+      if(error||!Array.isArray(data))throw new Error("Clubabfrage fehlgeschlagen");
+      for(const c of data){
+        if(!c||!validClubId(c.club_id)||seen.has(c.club_id)){
+          throw new Error("Ungültige oder doppelte Club-ID");
+        }
+        seen.add(c.club_id);
+        rows.push(c);
+      }
+      if(data.length<pageSize)break;
+    }
+    publicClubs.rows=rows;
+    publicClubs.state="ready";
+  }catch(error){
+    publicClubs.rows=[];
+    publicClubs.state="error";
+  }
+  renderClubs();
 }
 function renderNews(){
   const box=$("newsList");
@@ -827,6 +856,7 @@ window.addEventListener(
   "snhl:data-updated",renderAll
 );
 renderAll();
+loadPublicClubs();
 loadPublicSeasons().then(()=>Promise.all([loadOfficialLeague(),loadOfficialStats()]));
 </script>
 <script src="language.js"></script>
