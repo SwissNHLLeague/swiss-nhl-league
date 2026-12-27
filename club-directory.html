@@ -1,0 +1,619 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07101d">
+<title>Clubs | Swiss NHL League</title>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flag-icons@7/css/flag-icons.min.css">
+
+<style>
+:root{
+  --bg:#07101d;
+  --panel:#10233a;
+  --blue:#1683ff;
+  --line:#294767;
+  --text:#f5f9ff;
+  --muted:#a2b8d1;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px Arial,Helvetica,sans-serif;
+}
+a{color:inherit;text-decoration:none}
+a:focus-visible{
+  outline:3px solid #8dc6ff;
+  outline-offset:4px;
+}
+header{
+  background:#0c1b2e;
+  border-bottom:1px solid var(--line);
+}
+.header-inner{
+  max-width:1300px;
+  margin:auto;
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+}
+.brand img{
+  width:120px;
+  max-width:100%;
+  height:auto;
+  display:block;
+}
+nav{
+  background:#06101c;
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{
+  max-width:1300px;
+  margin:auto;
+  display:flex;
+  overflow-x:auto;
+}
+nav a{
+  padding:16px;
+  font-weight:bold;
+  white-space:nowrap;
+}
+nav a.active{
+  border-bottom:3px solid var(--blue);
+  color:#80beff;
+}
+main{
+  max-width:1300px;
+  margin:auto;
+  padding:24px 18px;
+  min-height:70vh;
+}
+h1{
+  font-size:clamp(25px,5vw,38px);
+  margin:0 0 20px;
+}
+h2{margin-top:0}
+.muted{color:var(--muted)}
+.btn{
+  display:inline-block;
+  padding:11px 16px;
+  border:1px solid #387dbd;
+  background:#142f4d;
+  border-radius:7px;
+  font-weight:bold;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+}
+.club-card{
+  padding:22px;
+  background:linear-gradient(145deg,#152f4c,#0c1c30);
+  border:1px solid var(--line);
+  border-radius:12px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:12px;
+}
+.club-card:hover{
+  border-color:var(--blue);
+}
+.club-logo{
+  width:110px;
+  height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#14243a;
+  border-radius:12px;
+  overflow:hidden;
+  color:var(--muted);
+  font-size:12px;
+}
+.club-logo img{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.country{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+}
+.country .fi{
+  font-size:20px;
+}
+.club-name{
+  font-size:20px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+.good{color:#70e6a0}
+.bad{color:#ff8b8b}
+.panel{
+  padding:20px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  margin-bottom:20px;
+}
+.club-header{
+  display:flex;
+  align-items:center;
+  gap:24px;
+}
+.club-header .country{
+  justify-content:flex-start;
+}
+.club-header .club-logo{
+  flex-shrink:0;
+}
+.back{
+  margin-bottom:20px;
+}
+.table-wrap{overflow-x:auto}
+table{
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+}
+th,td{
+  padding:14px 10px;
+  border-bottom:1px solid var(--line);
+}
+th{
+  color:#9cc6f1;
+  font-size:13px;
+}
+.empty{
+  padding:22px;
+  border:1px dashed #385b7d;
+  background:#112640;
+  border-radius:8px;
+  color:#b4c7dd;
+}
+footer{
+  padding:25px;
+  text-align:center;
+  color:var(--muted);
+  border-top:1px solid var(--line);
+}
+@media(max-width:600px){
+  .grid{grid-template-columns:1fr}
+  .club-header{
+    flex-direction:column;
+    text-align:center;
+  }
+  .club-header .country{
+    justify-content:center;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-inner">
+    <a class="brand" href="index.html">
+      <img src="Photoroom_20261020_001711.png"
+           alt="Swiss NHL League">
+    </a>
+    <a class="btn" href="login.html">Login</a>
+  </div>
+</header>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html">Home</a>
+    <a href="index.html#live">Live Center</a>
+    <a href="index.html#ligen">Ligen</a>
+    <a href="index.html#spiele">Spielplan</a>
+    <a href="index.html#tabellen">Tabellen</a>
+    <a href="club-directory.html" class="active">Clubs</a>
+    <a href="index.html#scorer">Statistiken</a>
+    <a href="index.html#news">News</a>
+    <a href="index.html#about">Über uns</a>
+  </div>
+</nav>
+
+<main id="content" aria-live="polite">
+  <h1>Clubs</h1>
+  <div class="empty">Clubdaten werden geladen.</div>
+</main>
+
+<footer>
+  SWISS NHL LEAGUE<br>
+  NHL 27 · EST. 2026
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+"use strict";
+
+/* STAT.19M – geschütztes öffentliches Clubverzeichnis */
+
+const SUPABASE_URL =
+  "https://avvsnfgdmamhabcyngds.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable_xqTS7nztFKXTeyD7W-96QA_-7OCZ7Nt";
+
+const content = document.getElementById("content");
+
+let client;
+
+function element(tag,text,className){
+  const node=document.createElement(tag);
+
+  if(text!==undefined){
+    node.textContent=text;
+  }
+
+  if(className){
+    node.className=className;
+  }
+
+  return node;
+}
+
+function getClient(){
+  if(!client){
+    client=window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY,
+      {
+        auth:{
+          persistSession:false,
+          autoRefreshToken:false,
+          detectSessionInUrl:false,
+          storageKey:"snhl-public-club-directory"
+        }
+      }
+    );
+  }
+
+  return client;
+}
+
+function validId(id){
+  return typeof id==="string" &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+function countryName(code){
+  if(!/^[a-z]{2}$/i.test(code||"")){
+    return "Land nicht angegeben";
+  }
+
+  try{
+    return new Intl.DisplayNames(
+      ["de"],
+      {type:"region"}
+    ).of(code.toUpperCase());
+  }catch(error){
+    return code.toUpperCase();
+  }
+}
+
+function countryElement(code){
+  const box=element("div",undefined,"country");
+
+  if(/^[a-z]{2}$/i.test(code||"")){
+    const flag=element("span");
+    flag.className="fi fi-"+code.toLowerCase();
+    flag.setAttribute("aria-hidden","true");
+    box.appendChild(flag);
+  }
+
+  box.appendChild(
+    element("span",countryName(code))
+  );
+
+  return box;
+}
+
+function clubLogo(club){
+  const box=element("div",undefined,"club-logo");
+
+  try{
+    const url=new URL(club.logo_url);
+
+    if(url.protocol!=="https:"){
+      throw new Error("Ungültige Logo-Adresse");
+    }
+
+    const image=element("img");
+    image.src=url.href;
+    image.alt="Clublogo";
+    image.loading="lazy";
+    image.referrerPolicy="no-referrer";
+
+    image.onerror=()=>{
+      box.replaceChildren(
+        element("span","Kein Logo")
+      );
+    };
+
+    box.appendChild(image);
+
+  }catch(error){
+    box.textContent="Kein Logo";
+  }
+
+  return box;
+}
+
+function playerCount(club){
+  const count=Number(club.player_count);
+
+  if(!Number.isInteger(count)||count<0){
+    return element(
+      "div",
+      "Spieleranzahl nicht verfügbar",
+      "muted"
+    );
+  }
+
+  return element(
+    "div",
+    count+" aktive Spieler",
+    count>=7?"good":"bad"
+  );
+}
+
+function backButton(){
+  const link=element(
+    "a",
+    "Zurück zu allen Clubs",
+    "btn back"
+  );
+
+  link.href="club-directory.html";
+
+  return link;
+}
+
+function displayMessage(title,message,showBack=false){
+  content.replaceChildren();
+
+  if(showBack){
+    content.appendChild(backButton());
+  }
+
+  content.append(
+    element("h1",title),
+    element("div",message,"empty")
+  );
+}
+
+function renderClubCard(club){
+  const card=element("a",undefined,"club-card");
+
+  card.href=
+    "club-directory.html?club="+
+    encodeURIComponent(club.club_id);
+
+  card.append(
+    clubLogo(club),
+    countryElement(club.country_code),
+    element(
+      "div",
+      club.name||"Unbenannter Club",
+      "club-name"
+    ),
+    playerCount(club)
+  );
+
+  return card;
+}
+
+async function readDirectory(){
+  const all=[];
+  const pageSize=200;
+
+  for(let page=0;;page++){
+    const start=page*pageSize;
+
+    const {data,error}=await getClient()
+      .rpc("get_public_club_directory")
+      .order("name")
+      .order("club_id")
+      .range(start,start+pageSize-1);
+
+    if(error||!Array.isArray(data)){
+      throw new Error("Clubabfrage fehlgeschlagen");
+    }
+
+    all.push(...data);
+
+    if(data.length<pageSize){
+      return all;
+    }
+  }
+}
+
+async function loadDirectory(){
+  document.title="Clubs | Swiss NHL League";
+
+  const clubs=await readDirectory();
+
+  content.replaceChildren(
+    element("h1","Clubs")
+  );
+
+  const published=clubs.filter(
+    club=>club && validId(club.club_id)
+  );
+
+  if(!published.length){
+    content.appendChild(
+      element(
+        "div",
+        "Noch keine offiziellen Clubs veröffentlicht.",
+        "empty"
+      )
+    );
+
+    return;
+  }
+
+  const grid=element("div",undefined,"grid");
+
+  published.forEach(club=>{
+    grid.appendChild(renderClubCard(club));
+  });
+
+  content.appendChild(grid);
+}
+
+function renderRoster(club){
+  document.title=
+    (club.name||"Club")+" | Swiss NHL League";
+
+  content.replaceChildren(backButton());
+
+  const header=element(
+    "section",
+    undefined,
+    "panel club-header"
+  );
+
+  const details=element("div");
+
+  details.append(
+    countryElement(club.country_code),
+    element("h1",club.name||"Club"),
+    playerCount(club)
+  );
+
+  header.append(
+    clubLogo(club),
+    details
+  );
+
+  const panel=element(
+    "section",
+    undefined,
+    "panel"
+  );
+
+  panel.appendChild(element("h2","Kader"));
+
+  const wrap=element(
+    "div",
+    undefined,
+    "table-wrap"
+  );
+
+  const table=element("table");
+  const thead=element("thead");
+  const heading=element("tr");
+
+  [
+    "Position",
+    "Nr.",
+    "Spielername"
+  ].forEach(label=>{
+    const th=element("th",label);
+    th.scope="col";
+    heading.appendChild(th);
+  });
+
+  thead.appendChild(heading);
+
+  const tbody=element("tbody");
+  const row=element("tr");
+
+  const cell=element(
+    "td",
+    "Noch keine verifizierten EA-Kaderdaten verfügbar.",
+    "muted"
+  );
+
+  cell.colSpan=3;
+
+  row.appendChild(cell);
+  tbody.appendChild(row);
+
+  table.append(thead,tbody);
+  wrap.appendChild(table);
+  panel.appendChild(wrap);
+
+  content.append(header,panel);
+}
+
+async function loadClub(id){
+  if(!validId(id)){
+    displayMessage(
+      "Club",
+      "Dieser Club ist nicht verfügbar.",
+      true
+    );
+    return;
+  }
+
+  const {data,error}=await getClient()
+    .rpc("get_public_club_roster",{
+      p_club_id:id
+    });
+
+  if(error){
+    throw new Error("Kaderabfrage fehlgeschlagen");
+  }
+
+  if(
+    !data||
+    data.status!=="ea_daten_ausstehend"||
+    !data.club||
+    data.club.club_id!==id.toLowerCase()
+  ){
+    displayMessage(
+      "Club",
+      "Dieser Club ist nicht verfügbar.",
+      true
+    );
+    return;
+  }
+
+  renderRoster(data.club);
+}
+
+async function start(){
+  const params=new URLSearchParams(
+    window.location.search
+  );
+
+  try{
+    if(params.has("club")){
+      await loadClub(params.get("club"));
+    }else{
+      await loadDirectory();
+    }
+  }catch(error){
+    displayMessage(
+      "Clubs",
+      "Die Clubdaten konnten momentan nicht geladen werden.",
+      params.has("club")
+    );
+  }
+}
+
+start();
+
+</script>
+
+</body>
+</html>
