@@ -4551,7 +4551,7 @@ function renderDelayedCupDraw(draw){
 }
 
 installDelayedCupDrawPanel();
-/* VIDEO.16B – Geschützte Twitch-Antragsverwaltung */
+/* VIDEO.16G – Geschützte Twitch-Antragsverwaltung */
 (()=>{
  const nav=document.createElement("button");
  nav.id="officialClubNav";
@@ -4569,6 +4569,7 @@ installDelayedCupDrawPanel();
   <div class="notice">
    <p>7–15 aktive Spieler und genehmigte Saisonanmeldung.</p>
    <p>Eigener Liga-Twitch-Kanal, offizielles Saison-Profilbild und Clublogo ohne eigenen Hintergrund (transparent).</p>
+   <p>Alle drei Pflichtprüfungen müssen einzeln durch die Liga-Leitung bestätigt werden.</p>
    <a href="twitch-season-1.png" target="_blank" rel="noopener noreferrer">Profilbildvorlage Season 1 öffnen</a>
   </div>
   <div class="grid">
@@ -4647,6 +4648,9 @@ installDelayedCupDrawPanel();
   line("Eingereicht",swissDisplay(r.requested_at));
   if(r.reviewed_at)line("Bearbeitet",swissDisplay(r.reviewed_at));
   if(r.review_reason)line("Begründung",r.review_reason);
+  if(Object.prototype.hasOwnProperty.call(r,"club_logo_transparency_verified")){
+   line("Transparentes Clublogo",r.club_logo_transparency_verified===true?"Geprüft":r.club_logo_transparency_verified===false?"Nicht bestätigt":"Noch nicht separat geprüft");
+  }
   if(validChannel(r)){
    const a=document.createElement("a");
    a.href="https://www.twitch.tv/"+r.twitch_channel;
@@ -4681,7 +4685,7 @@ installDelayedCupDrawPanel();
   const actions=document.createElement("div");actions.className="actions";
   actions.append(approve,reject);box.append(actions);
   function update(){
-   approve.disabled=busy||!active()||!eligible(r)||!checks.every(c=>c.checked);
+   approve.disabled=busy||!active()||!eligible(r)||checks.length!==3||!checks.every(c=>c.checked===true);
    reject.disabled=busy||!active()||!open(r)||!reason.value.trim();
   }
   checks.forEach(c=>c.onchange=update);reason.oninput=update;
@@ -4711,6 +4715,9 @@ installDelayedCupDrawPanel();
    gamingAddLine(p,"Offiziell bestätigt",r.officially_confirmed===true?"Ja":"Nein");
    if(r.twitch_channel)gamingAddLine(p,"Twitch-Kanal",r.twitch_channel);
    if(r.confirmed_at)gamingAddLine(p,"Bestätigt am",swissDisplay(r.confirmed_at));
+   if(Object.prototype.hasOwnProperty.call(r,"club_logo_transparency_verified")){
+    gamingAddLine(p,"Transparentes Clublogo",r.club_logo_transparency_verified===true?"Geprüft":r.club_logo_transparency_verified===false?"Nicht bestätigt":"Noch nicht separat geprüft");
+   }
    overview.append(p);
   });
  }
@@ -4756,11 +4763,12 @@ installDelayedCupDrawPanel();
  }
  async function decide(r,approve,checks,reason){
   if(!active()||busy||!open(r)||!rows.includes(r))return;
-  if(approve&&(!eligible(r)||!checks.every(c=>c.checked)))return;
+  if(approve&&(!eligible(r)||checks.length!==3||!checks.every(c=>c.checked===true)))return;
   const why=reason.value.trim();
   if(!approve&&!why)return;
   if(!confirm((approve?"Verbindlich genehmigen?":"Verbindlich ablehnen?")+"\n"+r.club_name+" · "+r.season+"\n"+r.twitch_channel))return;
-  if(!active()||busy)return;
+  if(!active()||busy||!rows.includes(r)||!open(r))return;
+  if(approve&&(!eligible(r)||checks.length!==3||!checks.every(c=>c.checked===true)))return;
   const token=generation;
   lock(true);message.textContent="Entscheidung wird gespeichert …";
   let resultMessage="";
@@ -4769,15 +4777,18 @@ installDelayedCupDrawPanel();
     p_expected_channel:r.twitch_channel,p_expected_requested_at:r.requested_at};
    const {data,error}=await client.rpc(approve?
     "snhl_admin_approve_twitch_request_v1":"snhl_admin_reject_twitch_request_v1",
-    approve?{...args,p_profile_verified:checks[1].checked&&checks[2].checked,
-     p_dedicated_verified:checks[0].checked}:{...args,p_reason:why});
+    approve?{...args,
+     p_profile_verified:checks[1].checked===true,
+     p_dedicated_verified:checks[0].checked===true,
+     p_logo_verified:checks[2].checked===true}:{...args,p_reason:why});
    if(error)throw error;
+   if(token!==generation||!allowed())return;
    if(data?.status!==(approve?"approved":"rejected")||
       data.club_id!==r.club_id||data.season!==r.season||
       data.twitch_channel!==r.twitch_channel||
-      (approve&&data.officially_confirmed!==true))
+      (approve&&(data.officially_confirmed!==true||data.club_logo_transparency_verified!==true)))
     throw Error("Unerwartete Serverantwort.");
-   resultMessage=approve?"Club offiziell bestätigt.":"Antrag abgelehnt.";
+   resultMessage=approve?"Club offiziell bestätigt. Alle drei Pflichtprüfungen wurden gespeichert.":"Antrag abgelehnt.";
   }catch(e){
    resultMessage="Entscheidung nicht bestätigt: "+(e.message||"Unbekannter Fehler")+". Bitte aktuellen Status prüfen.";
   }finally{lock(false);}
@@ -4789,7 +4800,7 @@ installDelayedCupDrawPanel();
  refresh.onclick=()=>load();
  season.onchange=()=>{if(!busy)render();};
 })();
-/* ENDE VIDEO.16B */
+/* ENDE VIDEO.16G */
 /* GESCHUETZTE ADMIN-TESTDATEN
    VERSION 1.12.835E.31 */
 
