@@ -4854,6 +4854,41 @@ snhlMail.install();
     let submitting=false;
     let loaded=null;
 
+    // VIDEO.16C.36 – private, temporäre Testsaison.
+    const TEST_SEASON="TEST-2026";
+    const TEST_CLUB="a19f5d1c-dffb-41fd-9bb1-905bf386d07e";
+    let testAccess=null;
+    let opening=false;
+
+    async function testClubEligible(c){
+      if(!matches(c) || c.club!==TEST_CLUB)return false;
+      const {data,error}=await client.from("clubs")
+        .select("id,is_test_data,is_archived")
+        .eq("id",c.club)
+        .single();
+      return !error && matches(c) &&
+        data?.id===c.club &&
+        data.is_test_data===true &&
+        data.is_archived===false;
+    }
+
+    async function verifyTestAccess(c){
+      try{
+        if(!await testClubEligible(c))return false;
+        const {data,error}=await client.rpc(
+          "snhl_get_club_twitch_request_v1",
+          {p_club_id:c.club,p_season:TEST_SEASON}
+        );
+        return !error && matches(c) &&
+          data?.club_id===c.club &&
+          data.season===TEST_SEASON &&
+          typeof data.editable==="boolean" &&
+          Object.prototype.hasOwnProperty.call(statuses,data.status);
+      }catch(_){
+        return false;
+      }
+    }
+
     const statuses={
       not_submitted:"Noch nicht eingereicht",
       pending:"Wartet auf Prüfung",
@@ -4920,9 +4955,11 @@ snhlMail.install();
 
       const start=month>=9?year:year-1;
 
-      return [start,start+1].map(
+      const choices=[start,start+1].map(
         y=>y+"/"+String(y+1).slice(-2)
       );
+      if(matches(testAccess))choices.push(TEST_SEASON);
+      return choices;
     }
 
     function say(value){
@@ -4937,13 +4974,15 @@ snhlMail.install();
         loaded.status!=="approved" &&
         matches(loaded.context) &&
         loaded.season===el("season").value &&
-        !submitting
+        !submitting &&
+        !opening &&
+        seasonChoices().includes(loaded.season)
       );
 
       el("channel").disabled=!editable;
       el("submit").disabled=!editable;
-      el("season").disabled=submitting;
-      el("refresh").disabled=submitting;
+      el("season").disabled=submitting || opening;
+      el("refresh").disabled=submitting || opening;
     }
 
     function clear(status,detail=""){
@@ -5140,7 +5179,7 @@ snhlMail.install();
 
       clear("Status wird geladen …");
 
-      if(!c || !seasonChoices().includes(season)){
+      if(opening || !c || !seasonChoices().includes(season)){
 
         clear(
           "Nicht verfügbar",
@@ -5151,6 +5190,13 @@ snhlMail.install();
       }
 
       try{
+
+        if(season===TEST_SEASON &&
+          !await testClubEligible(c)){
+          throw new Error("KEINE BERECHTIGUNG");
+        }
+        if(ticket!==generation || !matches(c) ||
+          el("season").value!==season)return false;
 
         const {data,error}=await client.rpc(
 
@@ -5182,6 +5228,11 @@ snhlMail.install();
           el("season").value!==season
         )return false;
 
+        if(season===TEST_SEASON){
+          testAccess=null;
+          populate();
+        }
+
         clear(
           "Status nicht verfügbar",
           errorMessage(error)
@@ -5197,11 +5248,13 @@ snhlMail.install();
 
       if(
         submitting ||
+        opening ||
         !loaded ||
         loaded.editable!==true ||
         loaded.status==="approved" ||
         !matches(loaded.context) ||
-        loaded.season!==el("season").value
+        loaded.season!==el("season").value ||
+        !seasonChoices().includes(loaded.season)
       )return;
 
       const login=channel(el("channel").value);
@@ -5242,6 +5295,14 @@ snhlMail.install();
       let failure="";
 
       try{
+
+        if(season===TEST_SEASON &&
+          !await testClubEligible(c)){
+          throw new Error("KEINE BERECHTIGUNG");
+        }
+        if(!matches(c) || el("season").value!==season){
+          throw new Error("KEINE BERECHTIGUNG");
+        }
 
         const {data,error}=await client.rpc(
 
@@ -5306,10 +5367,9 @@ snhlMail.install();
       }
     }
 
-    function populate(){
+    function populate(selected=el("season").value){
 
       const season=el("season");
-      const selected=season.value;
       const choices=seasonChoices();
 
       season.replaceChildren(
@@ -5321,8 +5381,9 @@ snhlMail.install();
 
           option.value=value;
 
-          option.textContent=
-            (
+          option.textContent=value===TEST_SEASON
+            ? "Interne Testsaison – TEST-2026"
+            : (
               index===0
                 ? "Aktuelle Saison"
                 : "Nächste Saison"
@@ -5353,6 +5414,8 @@ snhlMail.install();
 
         for(const option of el("season").options){
 
+          if(option.value===TEST_SEASON)continue;
+
           const row=data.find(
             r=>r.season===option.value
           );
@@ -5373,24 +5436,41 @@ snhlMail.install();
       }
     }
 
-    function open(){
+    async function open(){
 
-      if(submitting)return;
+      if(submitting || opening)return;
 
-      if(!context()){
+      const c=context();
+      const selected=el("season").value;
+      const ticket=++generation;
+      testAccess=null;
 
-        clear(
-          "Nicht verfügbar",
-          "Bitte zuerst anmelden."
-        );
-
+      if(!c){
+        el("season").replaceChildren();
+        clear("Nicht verfügbar","Bitte zuerst anmelden.");
         return;
       }
 
-      populate();
+      if(c.club===TEST_CLUB){
+        opening=true;
+        populate();
+        say("");
+        clear("Berechtigung wird geprüft …");
+        try{
+          const access=await verifyTestAccess(c);
+          if(ticket!==generation || !matches(c))return;
+          if(access)testAccess=c;
+        }finally{
+          opening=false;
+          enable();
+        }
+        if(ticket!==generation || !matches(c))return;
+      }
 
-      void labels(context());
-      void read();
+      populate(selected);
+
+      void labels(c);
+      await read();
     }
 
     el("form").addEventListener(
@@ -5400,14 +5480,17 @@ snhlMail.install();
     el("season").addEventListener(
       "change",
       ()=>{
-        if(!submitting)void read();
+        if(!submitting && !opening)void read();
       }
     );
 
     el("refresh").addEventListener(
       "click",
       ()=>{
-        if(!submitting)void read();
+        if(!submitting && !opening){
+          if(context()?.club===TEST_CLUB)void open();
+          else void read();
+        }
       }
     );
 
