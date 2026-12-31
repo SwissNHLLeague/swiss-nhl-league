@@ -4601,5 +4601,836 @@ snhlMail.install();
 
 /* ENDE PERSOENLICHES NACHRICHTENSYSTEM */
 /* VERSION 1.12.835E.295U */</script>
+<!-- VIDEO.16A – Twitch-Kanalverwaltung -->
+<style>
+.snhl-twitch-template{
+  display:flex;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  background:var(--card);
+  border:1px solid var(--line);
+  padding:16px;
+  border-radius:12px;
+  margin:16px 0;
+}
+.snhl-twitch-template img{
+  width:144px;
+  height:144px;
+  object-fit:contain;
+  border-radius:50%;
+  max-width:100%;
+  flex-shrink:0;
+}
+.snhl-twitch-template div{
+  flex:1;
+  min-width:min(180px,100%);
+}
+.snhl-twitch-template h3{margin:0 0 7px}
+.snhl-twitch-template p{margin:8px 0}
+.snhl-twitch-input{
+  width:100%;
+  font-size:16px;
+}
+.snhl-twitch-status{
+  display:block;
+  overflow-wrap:anywhere;
+}
+.snhl-twitch-status[data-state="approved"]{
+  color:#8ee7a5;
+}
+.snhl-twitch-status[data-state="pending"]{
+  color:#f7d786;
+}
+.snhl-twitch-status[data-state="rejected"]{
+  color:#ff9fa9;
+}
+.snhl-twitch-reason{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+#snhlTwitchDetail,
+#snhlTwitchMessage,
+#snhlTwitchLink{
+  overflow-wrap:anywhere;
+}
+#snhlTwitchRefresh{
+  background:var(--card);
+  border:1px solid var(--line);
+}
+@media(max-width:480px){
+  .snhl-twitch-template{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .snhl-twitch-template img{
+    align-self:center;
+  }
+  #snhlTwitchForm .actions button{
+    flex:1 1 100%;
+  }
+}
+</style>
+
+<template id="snhlTwitchTemplate">
+<section class="panel hidden" data-section="twitch">
+
+  <h2>Twitch-Kanal</h2>
+
+  <p class="muted">
+    Verwalte den offiziellen Twitch-Kanal
+    deines Clubs für die ausgewählte Saison.
+  </p>
+
+  <div class="snhl-twitch-template">
+
+    <img
+      src="twitch-season-1.png"
+      alt="Offizielle Twitch-Profilbildvorlage Season 1"
+      loading="lazy"
+      width="144"
+      height="144"
+    >
+
+    <div>
+      <h3>Offizielles Twitch-Profilbild</h3>
+
+      <p class="muted">
+        Vorlage für Season 1. Ergänze das Logo
+        deines Clubs im freien Logobereich und
+        verwende das fertige Bild auf dem
+        eigenen Liga-Twitch-Kanal.
+      </p>
+
+      <a
+        href="twitch-season-1.png"
+        target="_blank"
+        rel="noopener noreferrer"
+      >Profilbildvorlage öffnen</a>
+    </div>
+
+  </div>
+
+  <p>
+    Beide Clubs übertragen ihre Ligaspiele
+    über ihren jeweiligen offiziellen Kanal.
+    Aktiviere die Speicherung der Übertragungen
+    auf Twitch für die Wiederholungen.
+  </p>
+
+  <form id="snhlTwitchForm">
+
+    <label for="snhlTwitchSeason">
+      Saison
+    </label>
+
+    <select
+      id="snhlTwitchSeason"
+      aria-describedby="snhlTwitchDetail"
+      required
+    ></select>
+
+    <div class="notice">
+
+      <strong
+        id="snhlTwitchStatus"
+        class="snhl-twitch-status"
+        role="status"
+      >Status wird geladen …</strong>
+
+      <p id="snhlTwitchDetail"></p>
+
+      <a
+        id="snhlTwitchLink"
+        target="_blank"
+        rel="noopener noreferrer"
+        hidden
+      ></a>
+
+      <p
+        id="snhlTwitchReason"
+        class="snhl-twitch-reason"
+        hidden
+      ></p>
+
+      <p
+        id="snhlTwitchDates"
+        class="muted"
+      ></p>
+
+    </div>
+
+    <label for="snhlTwitchChannel">
+      Twitch-Kanalname oder Twitch-Link
+    </label>
+
+    <input
+      id="snhlTwitchChannel"
+      class="snhl-twitch-input"
+      type="text"
+      placeholder="dein_club oder https://www.twitch.tv/dein_club"
+      autocomplete="off"
+      autocapitalize="none"
+      spellcheck="false"
+      maxlength="100"
+      disabled
+      required
+    >
+
+    <div class="actions">
+
+      <button
+        id="snhlTwitchSubmit"
+        type="submit"
+        disabled
+      >Twitch-Kanal einreichen</button>
+
+      <button
+        id="snhlTwitchRefresh"
+        type="button"
+      >Status aktualisieren</button>
+
+    </div>
+
+    <p
+      id="snhlTwitchMessage"
+      role="status"
+      aria-live="polite"
+      class="muted"
+    ></p>
+
+  </form>
+
+  <p class="muted">
+    Die Liga-Leitung prüft den Kanal und das
+    offizielle Profilbild. Erst nach der
+    Genehmigung ist der Kanal offiziell
+    bestätigt. Zugangsdaten zu Twitch
+    werden hier nicht benötigt.
+  </p>
+
+</section>
+</template>
+
+<script>
+(()=>{
+  const dashboard=$("dashboard");
+  const template=$("snhlTwitchTemplate");
+
+  if(
+    !dashboard ||
+    dashboard.querySelector('[data-section="twitch"]')
+  )return;
+
+  const nav=dashboard.querySelector("nav");
+
+  if(!nav || !template)return;
+
+  dashboard.appendChild(
+    template.content.cloneNode(true)
+  );
+
+  const snhlTwitch=(()=>{
+
+    const ids={
+      season:"snhlTwitchSeason",
+      channel:"snhlTwitchChannel",
+      submit:"snhlTwitchSubmit",
+      refresh:"snhlTwitchRefresh",
+      status:"snhlTwitchStatus",
+      detail:"snhlTwitchDetail",
+      link:"snhlTwitchLink",
+      reason:"snhlTwitchReason",
+      dates:"snhlTwitchDates",
+      message:"snhlTwitchMessage",
+      form:"snhlTwitchForm"
+    };
+
+    const el=name=>$(ids[name]);
+
+    let generation=0;
+    let submitting=false;
+    let loaded=null;
+
+    const statuses={
+      not_submitted:"Noch nicht eingereicht",
+      pending:"Wartet auf Prüfung",
+      approved:"Genehmigt",
+      rejected:"Abgelehnt"
+    };
+
+    function context(){
+      return currentUser?.id &&
+        currentClub?.id &&
+        !currentClub.is_archived &&
+        !$("dashboard").classList.contains("hidden")
+        ? {
+          user:currentUser.id,
+          club:currentClub.id
+        }
+        : null;
+    }
+
+    function matches(c){
+      const now=context();
+
+      return !!(
+        now && c &&
+        now.user===c.user &&
+        now.club===c.club
+      );
+    }
+
+    function channel(value){
+
+      const normalized=String(value??"")
+        .trim()
+        .toLowerCase()
+        .replace(
+          /^https?:\/\/(www\.)?twitch\.tv\//,
+          ""
+        )
+        .replace(/\/$/,"");
+
+      return /^[a-z0-9_]{4,25}$/.test(normalized)
+        ? normalized
+        : "";
+    }
+
+    function seasonChoices(date=new Date()){
+
+      const parts=new Intl.DateTimeFormat(
+        "en-GB",
+        {
+          timeZone:"Europe/Zurich",
+          year:"numeric",
+          month:"numeric"
+        }
+      ).formatToParts(date);
+
+      const year=Number(
+        parts.find(p=>p.type==="year").value
+      );
+
+      const month=Number(
+        parts.find(p=>p.type==="month").value
+      );
+
+      const start=month>=9?year:year-1;
+
+      return [start,start+1].map(
+        y=>y+"/"+String(y+1).slice(-2)
+      );
+    }
+
+    function say(value){
+      el("message").textContent=value;
+    }
+
+    function enable(){
+
+      const editable=!!(
+        loaded &&
+        loaded.editable===true &&
+        loaded.status!=="approved" &&
+        matches(loaded.context) &&
+        loaded.season===el("season").value &&
+        !submitting
+      );
+
+      el("channel").disabled=!editable;
+      el("submit").disabled=!editable;
+      el("season").disabled=submitting;
+      el("refresh").disabled=submitting;
+    }
+
+    function clear(status,detail=""){
+
+      loaded=null;
+
+      el("status").textContent=status;
+      el("status").dataset.state="";
+      el("detail").textContent=detail;
+      el("channel").value="";
+
+      el("link").hidden=true;
+      el("link").removeAttribute("href");
+      el("link").textContent="";
+
+      el("reason").hidden=true;
+      el("reason").textContent="";
+      el("dates").textContent="";
+
+      enable();
+    }
+
+    function formatDate(value){
+
+      const d=new Date(value);
+
+      return value &&
+        Number.isFinite(d.getTime())
+
+        ? new Intl.DateTimeFormat(
+          "de-CH",
+          {
+            timeZone:"Europe/Zurich",
+            dateStyle:"medium",
+            timeStyle:"short"
+          }
+        ).format(d)
+
+        : "";
+    }
+
+    function errorMessage(error){
+
+      const msg=String(error?.message||"");
+
+      const known={
+
+        "KEINE BERECHTIGUNG":
+          "Du hast keine Berechtigung für diese Clubverwaltung.",
+
+        "CLUB NICHT GENEHMIGT":
+          "Die Ligaanmeldung für diese Saison muss zuerst genehmigt werden.",
+
+        "CLUB BEREITS OFFIZIELL BESTAETIGT":
+          "Der Club wurde bereits offiziell bestätigt.",
+
+        "TWITCH-KANAL BEREITS GENEHMIGT":
+          "Dieser Twitch-Kanal wurde bereits genehmigt.",
+
+        "TWITCH-KANAL BEREITS VERGEBEN":
+          "Dieser Twitch-Kanal ist bereits einem anderen Club zugeordnet.",
+
+        "UNGUELTIGER TWITCH-KANAL":
+          "Bitte einen gültigen Twitch-Kanalnamen oder Twitch-Link eingeben.",
+
+        "SAISON NICHT VORHANDEN":
+          "Diese Saison ist noch nicht eingerichtet.",
+
+        "CLUB NICHT VERFUEGBAR":
+          "Dieser Club ist nicht verfügbar.",
+
+        "ANMELDUNG NICHT VERAENDERBAR":
+          "Die Anmeldung kann nicht mehr geändert werden."
+      };
+
+      return known[msg] ||
+        "Die Anfrage konnte nicht bestätigt werden. Bitte den Status aktualisieren.";
+    }
+
+    function render(data,c,season){
+
+      if(
+        !data ||
+        data.club_id!==c.club ||
+        data.season!==season ||
+        !Object.prototype.hasOwnProperty.call(
+          statuses,data.status
+        ) ||
+        typeof data.editable!=="boolean" ||
+        (
+          data.status!=="not_submitted" &&
+          !channel(data.twitch_channel)
+        )
+      ){
+        throw new Error("Ungültige Antwort");
+      }
+
+      loaded={
+        ...data,
+        context:c
+      };
+
+      el("status").textContent=statuses[data.status];
+
+      el("status").dataset.state=data.status;
+
+      const details={
+
+        not_submitted:data.editable
+          ? "Du kannst jetzt den offiziellen Twitch-Kanal deines Clubs einreichen."
+          : "Eine Einreichung ist noch nicht möglich. Die Ligaanmeldung muss genehmigt sein und es darf keine offizielle Bestätigung vorliegen.",
+
+        pending:data.editable
+          ? "Die Liga-Leitung prüft Kanal und Profilbild. Bis zur Freigabe kannst du den Kanal korrigieren."
+          : "Die Anmeldung wartet auf Prüfung. Änderungen sind momentan gesperrt.",
+
+        approved:
+          "Der Twitch-Kanal ist genehmigt. Änderungen sind nur über die Liga-Leitung möglich.",
+
+        rejected:data.editable
+          ? "Korrigiere den Kanal und reiche ihn erneut ein."
+          : "Die Anmeldung wurde abgelehnt. Eine erneute Einreichung ist momentan gesperrt."
+      };
+
+      el("detail").textContent=details[data.status];
+
+      const login=channel(data.twitch_channel);
+
+      el("channel").value=login;
+      el("link").hidden=!login;
+
+      if(login){
+
+        el("link").href=
+          "https://www.twitch.tv/"+login;
+
+        el("link").textContent=
+          "Twitch-Kanal öffnen: "+login;
+
+      }else{
+
+        el("link").removeAttribute("href");
+        el("link").textContent="";
+      }
+
+      const reason=
+        data.status==="rejected" &&
+        typeof data.review_reason==="string"
+
+        ? data.review_reason
+        : "";
+
+      el("reason").hidden=!reason;
+
+      el("reason").textContent=reason
+        ? "Begründung: "+reason
+        : "";
+
+      const dates=[];
+
+      if(formatDate(data.requested_at)){
+        dates.push(
+          "Eingereicht: "+
+          formatDate(data.requested_at)
+        );
+      }
+
+      if(formatDate(data.reviewed_at)){
+        dates.push(
+          "Geprüft: "+
+          formatDate(data.reviewed_at)
+        );
+      }
+
+      el("dates").textContent=dates.join(" · ");
+
+      el("submit").textContent=
+        data.status==="pending"
+          ? "Änderung einreichen"
+          : data.status==="rejected"
+            ? "Erneut einreichen"
+            : "Twitch-Kanal einreichen";
+
+      enable();
+    }
+
+    async function read(preserveMessage=false){
+
+      const c=context();
+      const season=el("season").value;
+      const ticket=++generation;
+
+      if(!preserveMessage)say("");
+
+      clear("Status wird geladen …");
+
+      if(!c || !seasonChoices().includes(season)){
+
+        clear(
+          "Nicht verfügbar",
+          "Bitte die Clubverwaltung neu öffnen."
+        );
+
+        return false;
+      }
+
+      try{
+
+        const {data,error}=await client.rpc(
+
+          "snhl_get_club_twitch_request_v1",
+
+          {
+            p_club_id:c.club,
+            p_season:season
+          }
+        );
+
+        if(
+          ticket!==generation ||
+          !matches(c) ||
+          el("season").value!==season
+        )return false;
+
+        if(error)throw error;
+
+        render(data,c,season);
+
+        return true;
+
+      }catch(error){
+
+        if(
+          ticket!==generation ||
+          !matches(c) ||
+          el("season").value!==season
+        )return false;
+
+        clear(
+          "Status nicht verfügbar",
+          errorMessage(error)
+        );
+
+        return false;
+      }
+    }
+
+    async function submit(event){
+
+      event.preventDefault();
+
+      if(
+        submitting ||
+        !loaded ||
+        loaded.editable!==true ||
+        loaded.status==="approved" ||
+        !matches(loaded.context) ||
+        loaded.season!==el("season").value
+      )return;
+
+      const login=channel(el("channel").value);
+
+      if(!login){
+
+        say(
+          "Bitte einen gültigen Twitch-Kanalnamen "+
+          "(4–25 Zeichen) oder Kanal-Link eingeben."
+        );
+
+        return;
+      }
+
+      if(
+        loaded.status==="pending" &&
+        login===channel(loaded.twitch_channel)
+      ){
+
+        say(
+          "Dieser Kanal wurde bereits eingereicht. "+
+          "Es ist keine Änderung erforderlich."
+        );
+
+        return;
+      }
+
+      const c=loaded.context;
+      const season=loaded.season;
+
+      submitting=true;
+
+      enable();
+
+      say("Anmeldung wird gespeichert …");
+
+      let confirmed=false;
+      let failure="";
+
+      try{
+
+        const {data,error}=await client.rpc(
+
+          "snhl_submit_club_twitch_v1",
+
+          {
+            p_club_id:c.club,
+            p_season:season,
+            p_twitch_channel:login
+          }
+        );
+
+        if(error)throw error;
+
+        if(
+          !data ||
+          data.status!=="pending" ||
+          data.club_id!==c.club ||
+          data.season!==season ||
+          data.twitch_channel!==login
+        ){
+          throw new Error(
+            "Speicherung nicht bestätigt"
+          );
+        }
+
+        confirmed=true;
+
+      }catch(error){
+
+        failure=errorMessage(error);
+      }
+
+      try{
+
+        if(!matches(c))return;
+
+        const refreshed=await read(true);
+
+        if(!matches(c))return;
+
+        say(
+          confirmed
+            ? (
+              refreshed
+                ? "Twitch-Kanal erfolgreich eingereicht."
+                : "Twitch-Kanal eingereicht. Bitte den Status aktualisieren."
+            )
+            : (
+              refreshed
+                ? failure
+                : failure+
+                  " Ohne bestätigten Status bleibt die Eingabe gesperrt."
+            )
+        );
+
+      }finally{
+
+        submitting=false;
+
+        enable();
+      }
+    }
+
+    function populate(){
+
+      const season=el("season");
+      const selected=season.value;
+      const choices=seasonChoices();
+
+      season.replaceChildren(
+
+        ...choices.map((value,index)=>{
+
+          const option=
+            document.createElement("option");
+
+          option.value=value;
+
+          option.textContent=
+            (
+              index===0
+                ? "Aktuelle Saison"
+                : "Nächste Saison"
+            )+" – "+value;
+
+          return option;
+        })
+      );
+
+      season.value=choices.includes(selected)
+        ? selected
+        : choices[0];
+    }
+
+    async function labels(c){
+
+      try{
+
+        const {data,error}=await client.rpc(
+          "get_public_league_seasons"
+        );
+
+        if(
+          error ||
+          !Array.isArray(data) ||
+          !matches(c)
+        )return;
+
+        for(const option of el("season").options){
+
+          const row=data.find(
+            r=>r.season===option.value
+          );
+
+          if(
+            row &&
+            typeof row.season_label==="string" &&
+            row.season_label.trim()
+          ){
+
+            option.textContent=
+              row.season_label+" – "+option.value;
+          }
+        }
+
+      }catch(_){
+        /* Saisonjahre bleiben sichtbar. */
+      }
+    }
+
+    function open(){
+
+      if(submitting)return;
+
+      if(!context()){
+
+        clear(
+          "Nicht verfügbar",
+          "Bitte zuerst anmelden."
+        );
+
+        return;
+      }
+
+      populate();
+
+      void labels(context());
+      void read();
+    }
+
+    el("form").addEventListener(
+      "submit",submit
+    );
+
+    el("season").addEventListener(
+      "change",
+      ()=>{
+        if(!submitting)void read();
+      }
+    );
+
+    el("refresh").addEventListener(
+      "click",
+      ()=>{
+        if(!submitting)void read();
+      }
+    );
+
+    return {open};
+
+  })();
+
+  const button=document.createElement("button");
+
+  button.type="button";
+  button.dataset.tab="twitch";
+  button.textContent="Twitch-Kanal";
+
+  button.onclick=()=>{
+
+    showTab("twitch");
+
+    snhlTwitch.open();
+  };
+
+  nav.appendChild(button);
+
+})();
+</script>
+
+<!-- ENDE VIDEO.16A -->
 </body>
 </html>
