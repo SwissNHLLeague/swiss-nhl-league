@@ -1052,6 +1052,486 @@ loadPublicSeasons().then(()=>{
 <script src="language.js"></script>
 <script src="translations-world.js"></script>
 <script src="snhl-videos.js" defer></script>
+<script>
+/* VIDEO.19D.63 – öffentliches Video Center */
+(() => {
+  "use strict";
+
+  const center = document.getElementById("videoCenter");
+  const list = document.getElementById("videoList");
+  const player = document.getElementById("videoPlayer");
+  const opener = document.getElementById("openStreams");
+  const closer = document.getElementById("closeStreams");
+
+  if (!center || !list || !player || !opener || !closer ||
+      typeof getPublicReadClient !== "function" ||
+      typeof renderStreams !== "function") {
+    console.error("VIDEO.19D.63: Startseiten-Version nicht kompatibel.");
+    return;
+  }
+
+  if (document.getElementById("snhlVideoControls")) return;
+
+  const size = 50;
+  let offset = 0, request = 0, timer = null;
+  let rows = [], selected = null, loading = false;
+  let previousOverflow = "";
+
+  const node = (tag, value, cls) => {
+    const n = document.createElement(tag);
+
+    if (value !== undefined) n.textContent = value;
+    if (cls) n.className = cls;
+
+    return n;
+  };
+
+  const button = (label, fn) => {
+    const b = node("button", label, "btn secondary");
+
+    b.type = "button";
+    b.addEventListener("click", fn);
+
+    return b;
+  };
+
+  const controls = node("div");
+
+  controls.id = "snhlVideoControls";
+
+  controls.style.cssText =
+    "display:flex;gap:10px;flex-wrap:wrap;margin:12px 0";
+
+  const filter = node("select");
+
+  filter.setAttribute("aria-label", "Videoart");
+
+  for (const [value, label] of [
+    ["", "Alle Videos"],
+    ["stream", "Live-Streams"],
+    ["video", "Replays und Highlights"]
+  ]) {
+    const o = node("option", label);
+
+    o.value = value;
+    filter.append(o);
+  }
+
+  const status = node("p", "", "muted");
+
+  status.setAttribute("role", "status");
+
+  const back = button(
+    "Zurück",
+    () => changePage(-size)
+  );
+
+  const next = button(
+    "Weitere Videos",
+    () => changePage(size)
+  );
+
+  const refresh = button(
+    "Aktualisieren",
+    () => load()
+  );
+
+  controls.append(filter, refresh, back, next);
+
+  list.before(controls, status);
+
+  const clearPlayer = () => {
+    player.replaceChildren();
+    selected = null;
+  };
+
+  const key = r => JSON.stringify([
+    r.game_id,
+    r.club_id,
+    r.item_kind,
+    r.twitch_id,
+    r.media_type,
+    r.channel_login
+  ]);
+
+  const source = r => {
+
+    if (
+      r.item_kind === "stream" &&
+      r.media_type === "live" &&
+      /^[a-zA-Z0-9_]{1,25}$/.test(
+        r.channel_login || ""
+      )
+    ) {
+      return ["channel", r.channel_login];
+    }
+
+    if (
+      r.item_kind === "video" &&
+      ["archive", "highlight"].includes(r.media_type) &&
+      /^[0-9]{1,30}$/.test(
+        String(r.twitch_id || "")
+      )
+    ) {
+      return ["video", "v" + r.twitch_id];
+    }
+
+    return null;
+  };
+
+  const label = r =>
+    r.item_kind === "stream"
+      ? "LIVE"
+      : r.media_type === "highlight"
+        ? "HIGHLIGHT"
+        : "REPLAY";
+
+  const formatDate = value => {
+
+    if (!value) return "";
+
+    const d = new Date(value);
+
+    return Number.isFinite(d.getTime())
+      ? d.toLocaleString("de-CH", {
+          timeZone: "Europe/Zurich",
+          dateStyle: "short",
+          timeStyle: "short"
+        })
+      : "";
+  };
+
+  function play(r) {
+
+    const s = source(r);
+
+    if (
+      !s ||
+      !location.hostname ||
+      !rows.some(x => key(x) === key(r))
+    ) return;
+
+    clearPlayer();
+
+    selected = key(r);
+
+    const url = new URL(
+      "https://player.twitch.tv/"
+    );
+
+    url.searchParams.set(s[0], s[1]);
+
+    url.searchParams.set(
+      "parent",
+      location.hostname
+    );
+
+    url.searchParams.set(
+      "autoplay",
+      "false"
+    );
+
+    const frame = node("iframe");
+
+    frame.title =
+      r.title || "Swiss NHL League Twitch";
+
+    frame.src = url.href;
+
+    frame.allow = "autoplay; fullscreen";
+
+    frame.allowFullscreen = true;
+
+    const holder = node(
+      "div",
+      undefined,
+      "player"
+    );
+
+    holder.append(frame);
+
+    const external = node(
+      "a",
+      "Auf Twitch öffnen",
+      "btn secondary"
+    );
+
+    external.href = s[0] === "channel"
+      ? "https://www.twitch.tv/" + s[1]
+      : "https://www.twitch.tv/videos/" + s[1].slice(1);
+
+    external.target = "_blank";
+
+    external.rel = "noopener noreferrer";
+
+    player.append(holder, external);
+
+    player.scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+
+  function render() {
+
+    list.replaceChildren();
+
+    for (const r of rows) {
+
+      if (!source(r)) continue;
+
+      const card = node(
+        "article",
+        undefined,
+        "video-item"
+      );
+
+      const pairing = [
+        r.home_club_name,
+        r.away_club_name
+      ].filter(Boolean).join(" – ");
+
+      const meta = [
+        label(r),
+        r.season_label || r.season,
+        r.game_mode,
+        r.group_code,
+        formatDate(r.scheduled_at)
+      ].filter(Boolean).join(" · ");
+
+      card.append(
+        node("p", meta, "muted"),
+
+        node(
+          "h3",
+          pairing || "Swiss NHL League"
+        ),
+
+        node(
+          "p",
+          r.club_name || r.channel_login || "",
+          "muted"
+        ),
+
+        node(
+          "p",
+          r.title || label(r)
+        ),
+
+        button(
+          "Gross ansehen",
+          () => play(r)
+        )
+      );
+
+      list.append(card);
+    }
+
+    if (!list.childElementCount && !loading) {
+
+      list.append(
+        node(
+          "div",
+          "Keine freigegebenen Videos auf dieser Seite verfügbar.",
+          "empty"
+        )
+      );
+    }
+  }
+
+  async function load() {
+
+    if (center.hidden || loading) return;
+
+    const id = ++request;
+
+    loading = true;
+
+    refresh.disabled =
+      back.disabled =
+      next.disabled = true;
+
+    status.textContent =
+      "Offizielle Videos werden geprüft …";
+
+    let deadline;
+
+    try {
+
+      const query = getPublicReadClient().rpc(
+        "snhl_video_public_media_v1",
+        {
+          p_item_kind: filter.value || null,
+          p_game_id: null,
+          p_season: null,
+          p_game_mode: null,
+          p_limit: size + 1,
+          p_offset: offset
+        }
+      );
+
+      const {data, error} = await Promise.race([
+        query,
+
+        new Promise((_, reject) => {
+          deadline = setTimeout(
+            () => reject(new Error("Timeout")),
+            15000
+          );
+        })
+      ]);
+
+      if (
+        id !== request ||
+        center.hidden
+      ) return;
+
+      if (
+        error ||
+        !Array.isArray(data)
+      ) {
+        throw new Error("Videoabfrage");
+      }
+
+      rows = data
+        .slice(0, size)
+        .filter(r => r && source(r));
+
+      if (
+        selected &&
+        !rows.some(r => key(r) === selected)
+      ) {
+        clearPlayer();
+      }
+
+      loading = false;
+
+      status.textContent = rows.length
+        ? "Offizielle Videos · Seite " + (offset / size + 1)
+        : "Derzeit keine freigegebenen Videos verfügbar.";
+
+      render();
+
+      back.disabled = offset === 0;
+
+      next.disabled =
+        data.length <= size ||
+        offset >= 10000;
+
+      refresh.disabled = false;
+
+    } catch (_) {
+
+      if (
+        id !== request ||
+        center.hidden
+      ) return;
+
+      rows = [];
+
+      loading = false;
+
+      clearPlayer();
+
+      list.replaceChildren();
+
+      status.textContent =
+        "Video Center momentan nicht verfügbar. Bitte erneut aktualisieren.";
+
+      back.disabled = offset === 0;
+
+      next.disabled = true;
+
+      refresh.disabled = false;
+
+    } finally {
+
+      clearTimeout(deadline);
+    }
+  }
+
+  function reset() {
+
+    ++request;
+
+    loading = false;
+
+    rows = [];
+
+    clearPlayer();
+
+    list.replaceChildren();
+  }
+
+  function changePage(delta) {
+
+    offset = Math.max(
+      0,
+      Math.min(10000, offset + delta)
+    );
+
+    reset();
+
+    load();
+  }
+
+  filter.addEventListener("change", () => {
+
+    offset = 0;
+
+    reset();
+
+    load();
+  });
+
+  // Nur den bisherigen Video-Renderer ablösen.
+
+  renderStreams = function () {
+
+    if (!center.hidden) {
+      render();
+    }
+  };
+
+  opener.onclick = () => {
+
+    if (!center.hidden) return;
+
+    previousOverflow =
+      document.body.style.overflow;
+
+    center.hidden = false;
+
+    document.body.style.overflow = "hidden";
+
+    filter.value = "";
+
+    offset = 0;
+
+    reset();
+
+    load();
+
+    clearInterval(timer);
+
+    timer = setInterval(load, 30000);
+  };
+
+  closer.onclick = () => {
+
+    center.hidden = true;
+
+    document.body.style.overflow =
+      previousOverflow;
+
+    clearInterval(timer);
+
+    timer = null;
+
+    reset();
+  };
+
+})();
+</script>
 </body>
 </html>
 
